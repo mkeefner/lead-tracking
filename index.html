@@ -1,0 +1,3406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Tracking</title>
+  <style>
+/* ==========================================================================
+   Lead Tracker — Standalone Stylesheet (Zero External Dependencies)
+   ========================================================================== */
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-alt: #f0f2f6;
+  --sidebar: #ffffff;
+  --border: #e2e6ee;
+  --border-subtle: #edf0f5;
+  --fg: #111827;
+  --muted: #5f6b7d;
+  --placeholder: #94a0b2;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-fg: #ffffff;
+  --primary-soft: rgba(37, 99, 235, 0.1);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.12);
+  --warning: #d97706;
+  --error: #dc2626;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.22);
+
+  /* Rep & Channel palette */
+  --chart-1: #2563eb; /* Mike / Brochure */
+  --chart-2: #0d9488; /* Joel / Quote */
+  --chart-3: #d97706; /* Steve */
+  --chart-4: #7c3aed; /* Phone */
+  --chart-5: #e11d48; /* Email */
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #0e1116;
+  --surface: #161b22;
+  --surface-alt: #1e2530;
+  --sidebar: #13171e;
+  --border: #2a3342;
+  --border-subtle: #212834;
+  --fg: #f0f4f8;
+  --muted: #93a1b5;
+  --placeholder: #627086;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-fg: #ffffff;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --error: #f87171;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.55);
+
+  --chart-1: #60a5fa;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+
+/* Header */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--sidebar);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--primary-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Segmented Tabs / Controls */
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.seg-btn:hover { color: var(--fg); }
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Buttons & Inputs */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) { background: var(--surface-alt); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--fg); }
+
+.btn-icon {
+  width: 34px;
+  padding: 0;
+}
+
+.btn-sm {
+  height: 29px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.select, .input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+  outline: none;
+}
+
+.select:focus, .input:focus {
+  border-color: var(--primary);
+}
+
+/* Layout Container */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 20px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.view-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-pad { padding: 16px 18px; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Badges & Dots */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.badge-primary {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.badge-solid {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.badge-success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* ==========================================================================
+   TODAY'S QUICK ENTRY PANEL (Prominent Per-Rep Daily Entry at Top)
+   ========================================================================== */
+.quick-entry-card {
+  border-color: var(--primary);
+  border-width: 1.5px;
+  overflow: hidden;
+}
+
+.quick-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  background: var(--primary-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.quick-entry-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quick-entry-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rep-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.rep-entry-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rep-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rep-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rep-total-pill {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.channel-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.channel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.channel-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.step-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+
+.step-btn:hover { background: var(--surface-alt); color: var(--fg); }
+.step-btn.plus:hover { background: var(--primary-soft); color: var(--primary); }
+
+.step-input {
+  width: 38px;
+  height: 30px;
+  border: none;
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  background: transparent;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
+  outline: none;
+}
+
+.step-input:focus { background: var(--primary-soft); }
+
+.quick-entry-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Month Filter Strip */
+.toolbar-card {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-top: 6px;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.kpi-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.delta-up { color: var(--success); font-weight: 700; }
+.delta-down { color: var(--error); font-weight: 700; }
+.delta-warn { color: var(--warning); font-weight: 700; }
+
+/* Progress Bars */
+.bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+  display: flex;
+}
+
+.bar-track-sm { height: 6px; }
+
+.channel-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.channel-legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rep-bar-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.rep-bar-btn:hover, .rep-bar-btn.selected { background: var(--surface-alt); }
+
+/* Analytics Row (Chart + Weekly) */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 245px;
+}
+
+.chart-wrap-lg { height: 270px; }
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  padding: 9px 12px;
+  font-size: 12px;
+  min-width: 170px;
+}
+
+/* Weekly Cards */
+.week-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 295px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.week-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+}
+
+.week-item.current {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Tables */
+.table-scroll { overflow-x: auto; }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+table.data-table th {
+  padding: 10px 12px;
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+table.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+table.data-table tbody tr.clickable {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+table.data-table tbody tr.clickable:hover { background: var(--surface-alt); }
+table.data-table tbody tr.row-today { background: var(--primary-soft); }
+table.data-table tbody tr.row-future { opacity: 0.55; }
+
+table.data-table tr.row-subtotal td {
+  background: var(--bg);
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+table.data-table tfoot td {
+  padding: 11px 12px;
+  background: var(--bg);
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+}
+
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.center { text-align: center !important; }
+.col-sep { border-left: 1px solid var(--border-subtle); }
+.zero-dim { color: var(--placeholder); opacity: 0.55; }
+.link-text { color: var(--primary); font-weight: 600; }
+
+/* History Accordion */
+.acc-card {
+  overflow: hidden;
+}
+
+.acc-card.current { border-color: var(--primary); }
+
+.acc-trigger {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  text-align: left;
+}
+
+.acc-trigger:hover { background: var(--surface-alt); }
+
+.chevron {
+  transition: transform 0.15s;
+  color: var(--muted);
+}
+.chevron.open { transform: rotate(90deg); }
+
+/* Overview Spotlight */
+.spotlight-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.spotlight-stats {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+/* Checkbox label */
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 15, 25, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-foot {
+  padding: 12px 20px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Dropdown menu for Backup/Data */
+.menu-wrap { position: relative; }
+.menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 195px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  padding: 5px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-item {
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-item:hover { background: var(--surface-alt); }
+.menu-item.danger { color: var(--error); }
+.menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 0; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 70;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Live Sync Pill & Pulse */
+.sync-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.sync-btn:hover { background: var(--surface-alt); }
+.sync-btn.live {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+.sync-btn.error {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.sync-btn.live .pulse-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55);
+  animation: syncPulse 2s infinite;
+}
+.sync-btn.connecting .pulse-dot {
+  background: var(--warning);
+}
+.sync-btn.error .pulse-dot {
+  background: var(--error);
+}
+
+@keyframes syncPulse {
+  0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(5, 150, 105, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+}
+
+.sync-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.share-link-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.share-link-row .input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  background: var(--surface);
+}
+
+.setup-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.setup-steps code {
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--fg);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+  .rep-entry-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .header-inner { padding: 10px 14px; }
+  .container { padding: 14px 12px 36px; }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Lead Tracking</div>
+          <div class="brand-sub" id="header-today-label">Loading date…</div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="seg" role="tablist" aria-label="Views">
+        <button id="tab-month" class="seg-btn active" role="tab" onclick="switchTab('month')">Current Month</button>
+        <button id="tab-overview" class="seg-btn" role="tab" onclick="switchTab('overview')">Monthly Overview</button>
+        <button id="tab-history" class="seg-btn" role="tab" onclick="switchTab('history')">All History</button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <button id="btn-sync" class="sync-btn" title="Live connection status" disabled style="cursor:default;opacity:1;"><span class="pulse-dot"></span><span id="sync-btn-label">Connecting</span></button>
+        <span id="user-chip" class="badge badge-primary" style="height:34px;padding:0 12px;font-size:12.5px;"></span>
+        <button class="btn btn-sm" onclick="signOut()">Sign out</button>
+
+        <button id="btn-theme" class="btn btn-icon" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Data Menu (Export / Backup / Import / Reset) -->
+        <div class="menu-wrap">
+          <button id="btn-data-menu" class="btn" onclick="toggleDataMenu(event)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Data
+          </button>
+          <div id="data-menu" class="menu-pop hidden">
+            <button class="menu-item" onclick="exportCSV(); closeDataMenu();">
+              <span>Export CSV (Spreadsheet)</span>
+            </button>
+            <button class="menu-item" onclick="exportBackupJSON(); closeDataMenu();">
+              <span>Download JSON Backup</span>
+            </button>
+            <button class="menu-item" onclick="triggerImport(); closeDataMenu();">
+              <span>Import CSV / JSON Backup…</span>
+            </button>
+            
+          </div>
+          <input id="file-import-input" type="file" accept=".json,.csv" class="hidden" onchange="handleImportFile(event)" />
+        </div>
+
+        <button class="btn btn-primary" onclick="focusTodayEntry()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Today's Leads
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: CURRENT MONTH ==================== -->
+    <section id="view-month" class="view-stack">
+
+      <!-- Month Switcher & Filters -->
+      <div class="card toolbar-card">
+        <div class="toolbar-group">
+          <button id="btn-prev-month" class="btn btn-icon" onclick="stepMonth(-1)" title="Previous month" aria-label="Previous month">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <select id="month-select" class="select" style="font-weight:700;font-size:14px;padding-right:14px;" onchange="selectMonth(this.value)"></select>
+          <button id="btn-next-month" class="btn btn-icon" onclick="stepMonth(1)" title="Next month" aria-label="Next month">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <span id="current-month-badge" class="badge badge-solid">Current Month</span>
+          <button id="btn-jump-current" class="btn btn-sm hidden" onclick="selectMonth(CURRENT_YM)">Back to Current Month</button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="seg" id="rep-filter-group">
+            <button data-rep="all" class="seg-btn active" onclick="setRepFilter('all')">All Team</button>
+            <button data-rep="mike" class="seg-btn" onclick="setRepFilter('mike')"><span class="dot" style="background:var(--chart-1)"></span>Mike</button>
+            <button data-rep="joel" class="seg-btn" onclick="setRepFilter('joel')"><span class="dot" style="background:var(--chart-2)"></span>Joel</button>
+            <button data-rep="steve" class="seg-btn" onclick="setRepFilter('steve')"><span class="dot" style="background:var(--chart-3)"></span>Steve</button>
+          </div>
+
+          <select id="channel-filter" class="select" onchange="setChannelFilter(this.value)">
+            <option value="all">All Channels</option>
+            <option value="brochure">Brochure</option>
+            <option value="quote">Quote</option>
+            <option value="phone">Phone Calls</option>
+            <option value="email">Email Leads</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TODAY'S QUICK ENTRY CARD (Per-Rep Inline Lead Logger) -->
+      <div class="card quick-entry-card" id="quick-entry-card">
+        <div class="quick-entry-head">
+          <div class="quick-entry-title-row">
+            <span class="badge badge-solid" id="qe-today-badge">Today</span>
+            <div>
+              <h2 class="section-title" id="qe-heading">Daily Lead Entry</h2>
+              <p class="section-sub" id="qe-sub">Tap + / − or type counts for each sales rep — auto-saves instantly</p>
+            </div>
+          </div>
+
+          <div class="quick-entry-controls">
+            <div class="seg" title="Filter channels shown in Daily Lead Entry">
+              <button id="qe-mode-all" class="seg-btn active" onclick="setQuickEntryMode('all')">All Channels</button>
+              <button id="qe-mode-direct" class="seg-btn" onclick="setQuickEntryMode('direct')">Calls &amp; Email</button>
+            </div>
+            <input id="qe-date" type="date" class="input tabular" onchange="setQuickEntryDate(this.value)" />
+            <button id="qe-jump-today" class="btn btn-sm hidden" onclick="setQuickEntryDate(TODAY)">Today</button>
+            <button id="qe-undo-btn" class="btn btn-sm hidden" onclick="undoLastChange()">Undo</button>
+            <span class="badge badge-primary tabular" id="qe-day-total-badge" style="font-size:13px;padding:5px 11px;">0 leads today</span>
+            <button id="qe-collapse-btn" class="btn btn-sm btn-ghost" onclick="toggleQuickEntryCollapse()">Hide</button>
+          </div>
+        </div>
+
+        <div id="qe-body">
+          <div class="rep-entry-grid" id="qe-rep-grid"></div>
+          <div class="quick-entry-foot">
+            <span id="qe-save-status">Saved locally in this browser</span>
+            <span class="tabular" id="qe-channel-totals">Brochure: 0 · Quote: 0 · Phone: 0 · Email: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <!-- Charts & Weekly Totals -->
+      <div class="analytics-grid">
+        <div class="card card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h2 class="section-title" id="daily-chart-title">Daily Lead Volume</h2>
+              <p class="section-sub">Click any day bar to load it into the entry editor</p>
+            </div>
+            <div class="seg">
+              <button id="chart-mode-rep" class="seg-btn active" onclick="setDailyChartMode('rep')">By Rep</button>
+              <button id="chart-mode-channel" class="seg-btn" onclick="setDailyChartMode('channel')">By Channel</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="daily-chart-wrap">
+            <canvas id="daily-chart" class="chart-canvas"></canvas>
+            <div id="daily-tooltip" class="tooltip hidden"></div>
+          </div>
+          <div id="daily-chart-legend" class="chart-legend"></div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <h2 class="section-title">Weekly Totals</h2>
+              <p class="section-sub">Newest week at top</p>
+            </div>
+            <span id="week-count-badge" class="badge tabular">0 wks</span>
+          </div>
+          <div id="weekly-summary-list" class="week-list"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Daily Log Table -->
+      <div class="card" style="overflow:hidden;">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h2 class="section-title" id="daily-log-heading">Daily Log</h2>
+            <span id="daily-log-count" class="badge tabular"></span>
+          </div>
+          <div class="toolbar-group">
+            <label id="upcoming-toggle-wrap" class="check-pill">
+              <input id="toggle-upcoming" type="checkbox" onchange="renderCurrentMonth()" />
+              <span>Show upcoming days</span>
+            </label>
+            <div class="seg">
+              <button id="sort-desc" class="seg-btn active" onclick="setLogSort('desc')">Newest First</button>
+              <button id="sort-asc" class="seg-btn" onclick="setLogSort('asc')">Chronological</button>
+            </div>
+            <div class="seg">
+              <button id="density-summary" class="seg-btn active" onclick="setLogDensity('summary')">Clean</button>
+              <button id="density-detailed" class="seg-btn" onclick="setLogDensity('detailed')">Full Grid</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="daily-table"></table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: MONTHLY OVERVIEW ==================== -->
+    <section id="view-overview" class="view-stack hidden">
+      <div class="card card-pad" id="overview-spotlight"></div>
+
+      <div class="card card-pad">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2 class="section-title" id="monthly-chart-title">Monthly Lead Trend</h2>
+            <p class="section-sub">Click any month bar to open its daily view</p>
+          </div>
+          <div class="seg">
+            <button id="mchart-timeline" class="seg-btn active" onclick="setMonthlyChartMode('timeline')">All Months (Rep Split)</button>
+            <button id="mchart-yoy" class="seg-btn" onclick="setMonthlyChartMode('yoy')">Year-over-Year (FY)</button>
+          </div>
+        </div>
+        <div class="chart-wrap chart-wrap-lg" id="monthly-chart-wrap">
+          <canvas id="monthly-chart" class="chart-canvas"></canvas>
+          <div id="monthly-tooltip" class="tooltip hidden"></div>
+        </div>
+        <div id="monthly-chart-legend" class="chart-legend"></div>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title">Monthly Performance (Current Month at Top)</h2>
+            <p class="section-sub">Totals computed live from daily entries · Click any month to inspect</p>
+          </div>
+          <div class="seg">
+            <button id="fy-all" class="seg-btn active" onclick="setFYFilter('all')">All Months</button>
+            <button id="fy-FY27" class="seg-btn" onclick="setFYFilter('FY27')">FY 26–27</button>
+            <button id="fy-FY26" class="seg-btn" onclick="setFYFilter('FY26')">FY 25–26</button>
+            <button id="fy-FY25" class="seg-btn" onclick="setFYFilter('FY25')">FY 24–25</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="monthly-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ALL HISTORY ==================== -->
+    <section id="view-history" class="view-stack hidden">
+      <div class="card toolbar-card">
+        <div class="toolbar-group" style="flex:1;">
+          <input id="history-search" type="text" class="input" style="min-width:220px;flex:1;max-width:340px;"
+            placeholder="Search date or month (e.g. 2026-10, Nov)…" oninput="renderHistory()" />
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);">
+            Min daily leads:
+            <input id="history-min" type="number" min="0" value="0" class="input tabular" style="width:72px;" oninput="renderHistory()" />
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-sm" onclick="expandAllHistory(true)">Expand All</button>
+          <button class="btn btn-sm" onclick="expandAllHistory(false)">Collapse All</button>
+        </div>
+      </div>
+
+      <div id="history-accordion" class="view-stack" style="gap:12px;"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== EDIT HISTORICAL DAY MODAL ==================== -->
+  <div id="editor-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditor()">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <div class="modal-head">
+        <div>
+          <h3 class="section-title" id="editor-title">Edit Day</h3>
+          <p class="section-sub">Adjust counts per rep and channel</p>
+        </div>
+        <button class="btn btn-icon btn-ghost" onclick="closeEditor()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="editor-date" style="font-size:12.5px;color:var(--muted);font-weight:600;">Date</label>
+            <input id="editor-date" type="date" class="input tabular" style="background:var(--surface);" onchange="loadEditorDate(this.value)" />
+            <button class="btn btn-sm btn-ghost" onclick="loadEditorDate(TODAY)">Today</button>
+          </div>
+          <div class="tabular" style="font-size:13px;">
+            <span style="color:var(--muted);">Day Total:</span>
+            <strong id="editor-live-total" style="font-size:17px;margin-left:4px;">0</strong>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" style="font-size:12.5px;">
+            <thead>
+              <tr>
+                <th>Channel</th>
+                <th class="center"><span class="dot" style="background:var(--chart-1);margin-right:5px;"></span>Mike</th>
+                <th class="center"><span class="dot" style="background:var(--chart-2);margin-right:5px;"></span>Joel</th>
+                <th class="center"><span class="dot" style="background:var(--chart-3);margin-right:5px;"></span>Steve</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody id="editor-grid-body"></tbody>
+            <tfoot>
+              <tr>
+                <td>Rep Total</td>
+                <td class="center tabular" id="ed-sum-mike">0</td>
+                <td class="center tabular" id="ed-sum-joel">0</td>
+                <td class="center tabular" id="ed-sum-steve">0</td>
+                <td class="num tabular" style="color:var(--primary);" id="ed-sum-grand">0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm btn-ghost" style="color:var(--error);" onclick="clearEditorDay()">Clear Day</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="closeEditor()">Cancel</button>
+          <button class="btn btn-sm btn-primary" onclick="saveEditorDay()">Save Entry</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- ==================== SIGN-IN SCREEN ==================== -->
+  <div id="login-screen" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <form class="card" style="width:100%;max-width:360px;padding:28px 26px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-md);" onsubmit="return submitLogin(event)">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        </div>
+        <div>
+          <div class="brand-title" style="font-size:17px;">Lead Tracking</div>
+          <div class="brand-sub">Sign in to continue</div>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="login-name">Name</label>
+        <input id="login-name" class="input" style="width:100%;height:40px;font-size:15px;" type="text" autocomplete="username" autocapitalize="words" placeholder="Your name" />
+      </div>
+      <div>
+        <label class="field-label" for="login-pin">4-digit code</label>
+        <input id="login-pin" class="input tabular" style="width:100%;height:40px;font-size:18px;letter-spacing:6px;" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'')" />
+      </div>
+      <div id="login-error" class="hidden" style="font-size:13px;color:var(--error);font-weight:600;"></div>
+      <button id="login-btn" type="submit" class="btn btn-primary" style="height:40px;font-size:14px;">Sign in</button>
+    </form>
+  </div>
+
+  <!-- Toast -->
+
+  <div id="toast" class="toast hidden">
+    <span class="dot" style="background:var(--success);"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+// Verified historical lead dataset (March 10, 2025 – November 30, 2026)
+// Format: [date, bM, bJ, bS, qM, qJ, qS, pM, pJ, pS, eM, eJ, eS]
+// Channels: b=Brochure, q=Quote, p=Phone Calls, e=Email Leads
+// Reps: M=Mike, J=Joel, S=Steve
+window.LEAD_SEED_DATA = [];
+
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+/* ==========================================================================
+   Lead Tracker — Standalone Web Application Logic
+   ========================================================================== */
+
+// Snapshot clean initial HTML before runtime DOM renders (for single-file pre-configured export)
+const CLEAN_APP_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+function getLocalTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+const TODAY = getLocalTodayISO();
+const CURRENT_YM = TODAY.slice(0, 7);
+const STORAGE_KEY = "lead_tracker_standalone_v1";
+const THEME_KEY = "lead_tracker_theme_v1";
+const SYNC_KEY = "lead_tracker_sync_v1";
+const FIELD_KEYS = ["bM","bJ","bS","qM","qJ","qS","pM","pJ","pS","eM","eJ","eS"];
+
+const MONTH_NAMES = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+const SHORT_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WEEKDAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+const CHANNELS = [
+  { key: "brochure", label: "Brochure",    short: "Brochure", idx: [0, 1, 2], colorVar: "--chart-1" },
+  { key: "quote",    label: "Quote",       short: "Quote",    idx: [3, 4, 5], colorVar: "--chart-2" },
+  { key: "phone",    label: "Phone Calls", short: "Phone",    idx: [6, 7, 8], colorVar: "--chart-4" },
+  { key: "email",    label: "Email Leads", short: "Email",    idx: [9, 10, 11], colorVar: "--chart-5" },
+];
+
+const REPS = [
+  { key: "mike",  label: "Mike",  offset: 0, colorVar: "--chart-1" },
+  { key: "joel",  label: "Joel",  offset: 1, colorVar: "--chart-2" },
+  { key: "steve", label: "Steve", offset: 2, colorVar: "--chart-3" },
+];
+
+// Core Data Store: Map<YYYY-MM-DD, number[12]>
+const dataMap = new Map();
+const undoStack = []; // { date, prevVals }
+let hasLocalEdits = false;
+let quickEntryCollapsed = false;
+
+const state = {
+  tab: "month",
+  selectedYM: CURRENT_YM,
+  quickEntryDate: TODAY,
+  quickEntryMode: "all",       // 'all' | 'direct' (Phone & Email only)
+  repFilter: "all",
+  channelFilter: "all",
+  dailyChartMode: "rep",       // 'rep' | 'channel'
+  logSort: "desc",             // 'desc' | 'asc'
+  logDensity: "summary",       // 'summary' | 'detailed'
+  monthlyChartMode: "timeline",// 'timeline' | 'yoy'
+  fyFilter: "all",
+  expandedHistory: new Set([CURRENT_YM]),
+};
+
+// Live Sync State (Firebase Realtime Database REST + Server-Sent Events)
+const syncState = {
+  dbUrl: "",
+  roomId: "",
+  status: "offline", // 'offline' | 'connecting' | 'live' | 'error'
+  errorMsg: "",
+  es: null,
+  recentWrites: new Map(), // key -> timestamp ms
+};
+
+let dailyBarRects = [];
+let monthlyBarRects = [];
+let editorDraft = [0,0,0,0,0,0,0,0,0,0,0,0];
+
+// =========================================================================
+// THEME MANAGEMENT
+// =========================================================================
+function initTheme() {
+  let theme = null;
+  try { theme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  if (!theme) {
+    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  applyTheme(theme, false);
+}
+
+function applyTheme(theme, persist = true) {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("icon-sun").classList.toggle("hidden", theme !== "dark");
+  document.getElementById("icon-moon").classList.toggle("hidden", theme === "dark");
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+  requestAnimationFrame(() => {
+    if (state.tab === "month") renderDailyChart();
+    if (state.tab === "overview") renderMonthlyChart();
+  });
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark", true);
+}
+
+// =========================================================================
+// DATA LOADING, SCAFFOLDING & PERSISTENCE
+// =========================================================================
+function ensureMonthWeekdays(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dtObj = new Date(y, m - 1, d);
+    const dow = dtObj.getDay();
+    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    // Add Mon-Fri, or Today even if opened on a weekend
+    if ((dow >= 1 && dow <= 5) || iso === TODAY) {
+      if (!dataMap.has(iso)) {
+        dataMap.set(iso, [0,0,0,0,0,0,0,0,0,0,0,0]);
+      }
+    }
+  }
+}
+
+function loadData() {
+  dataMap.clear();
+  const seed = window.LEAD_SEED_DATA || [];
+  for (const row of seed) {
+    dataMap.set(row[0], row.slice(1));
+  }
+  // Always ensure the live current month has weekday slots ready to log
+  ensureMonthWeekdays(CURRENT_YM);
+
+  hasLocalEdits = false;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const keys = Object.keys(saved);
+      if (keys.length > 0) {
+        hasLocalEdits = true;
+        for (const dt of keys) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && Array.isArray(saved[dt]) && saved[dt].length === 12) {
+            dataMap.set(dt, saved[dt].map(v => Math.max(0, parseInt(v, 10) || 0)));
+          }
+        }
+      }
+    }
+  } catch (e) {}
+  updateResetMenuState();
+}
+
+function saveDateOverride(dt, vals, pushUndo = true, syncFieldIdx = null) {
+  const clean = vals.map(v => Math.max(0, parseInt(v, 10) || 0));
+  if (pushUndo) {
+    const prev = dataMap.has(dt) ? [...dataMap.get(dt)] : [0,0,0,0,0,0,0,0,0,0,0,0];
+    undoStack.push({ date: dt, prevVals: prev });
+    if (undoStack.length > 30) undoStack.shift();
+  }
+  dataMap.set(dt, clean);
+
+  let overrides = {};
+  try { overrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+  overrides[dt] = clean;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides)); } catch (e) {}
+
+  hasLocalEdits = true;
+  updateResetMenuState();
+  updateUndoButton();
+
+  if (typeof scheduleFileWrite === "function") scheduleFileWrite(dt);
+
+  // Push to real-time cloud if connected
+  if (syncState.status === "live" || syncState.status === "connecting") {
+    if (syncFieldIdx !== null && syncFieldIdx >= 0 && syncFieldIdx < 12) {
+      pushFieldToCloud(dt, syncFieldIdx, clean[syncFieldIdx]);
+    } else {
+      pushDayToCloud(dt, clean);
+    }
+  }
+
+  const now = new Date();
+  const ts = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const statusEl = document.getElementById("qe-save-status");
+  if (statusEl) {
+    const where = syncState.status === "live" ? "synced live to cloud" : "stored in browser";
+    statusEl.textContent = `Auto-saved at ${ts} (${where})`;
+  }
+}
+
+function undoLastChange() {
+  if (undoStack.length === 0) return;
+  const last = undoStack.pop();
+  saveDateOverride(last.date, last.prevVals, false);
+  state.quickEntryDate = last.date;
+  renderAll();
+  showToast(`Undid change on ${formatNiceDate(last.date)}`);
+}
+
+function updateUndoButton() {
+  const btn = document.getElementById("qe-undo-btn");
+  if (btn) btn.classList.toggle("hidden", undoStack.length === 0);
+}
+
+function updateResetMenuState() {
+  const btn = document.getElementById("menu-reset-btn");
+  if (btn) btn.disabled = !hasLocalEdits;
+}
+
+function resetAllEdits() {
+  if (!confirm("Reset all local changes and restore the original imported spreadsheet data?")) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  undoStack.length = 0;
+  loadData();
+  updateUndoButton();
+  renderAll();
+  showToast("Restored original spreadsheet data");
+}
+
+// =========================================================================
+// DATE & AGGREGATION HELPERS
+// =========================================================================
+function parseDateObj(dt) {
+  const [y, m, d] = dt.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatYM(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return `${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+function formatShortYM(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return `${SHORT_MONTHS[m - 1]} '${String(y).slice(2)}`;
+}
+
+function formatNiceDate(dt) {
+  const d = parseDateObj(dt);
+  return `${WEEKDAYS[d.getDay()]}, ${SHORT_MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+function formatFullDate(dt) {
+  const d = parseDateObj(dt);
+  return `${WEEKDAYS[d.getDay()]}, ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
+function getMondayOf(dt) {
+  const d = parseDateObj(dt);
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getFiscalYear(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return m >= 10 ? `FY${String(y + 1).slice(2)}` : `FY${String(y).slice(2)}`;
+}
+
+function getPriorYM(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return `${y - 1}-${String(m).padStart(2, "0")}`;
+}
+
+function getAvailableMonths() {
+  const set = new Set([CURRENT_YM]);
+  for (const dt of dataMap.keys()) set.add(dt.slice(0, 7));
+  return Array.from(set).sort().reverse(); // Newest first
+}
+
+function dayMetrics(vals, repFilter = "all", chFilter = "all") {
+  const [bM,bJ,bS, qM,qJ,qS, pM,pJ,pS, eM,eJ,eS] = vals || [0,0,0,0,0,0,0,0,0,0,0,0];
+  const rOk = (r) => repFilter === "all" || repFilter === r;
+  const cOk = (c) => chFilter === "all" || chFilter === c;
+
+  const fBM = (cOk("brochure") && rOk("mike"))  ? bM : 0;
+  const fBJ = (cOk("brochure") && rOk("joel"))  ? bJ : 0;
+  const fBS = (cOk("brochure") && rOk("steve")) ? bS : 0;
+
+  const fQM = (cOk("quote") && rOk("mike"))  ? qM : 0;
+  const fQJ = (cOk("quote") && rOk("joel"))  ? qJ : 0;
+  const fQS = (cOk("quote") && rOk("steve")) ? qS : 0;
+
+  const fPM = (cOk("phone") && rOk("mike"))  ? pM : 0;
+  const fPJ = (cOk("phone") && rOk("joel"))  ? pJ : 0;
+  const fPS = (cOk("phone") && rOk("steve")) ? pS : 0;
+
+  const fEM = (cOk("email") && rOk("mike"))  ? eM : 0;
+  const fEJ = (cOk("email") && rOk("joel"))  ? eJ : 0;
+  const fES = (cOk("email") && rOk("steve")) ? eS : 0;
+
+  const brochure  = fBM + fBJ + fBS;
+  const quote     = fQM + fQJ + fQS;
+  const phone     = fPM + fPJ + fPS;
+  const email     = fEM + fEJ + fES;
+  const formstack = brochure + quote;
+
+  const mike  = fBM + fQM + fPM + fEM;
+  const joel  = fBJ + fQJ + fPJ + fEJ;
+  const steve = fBS + fQS + fPS + fES;
+  const total = mike + joel + steve;
+
+  return {
+    bM: fBM, bJ: fBJ, bS: fBS,
+    qM: fQM, qJ: fQJ, qS: fQS,
+    pM: fPM, pJ: fPJ, pS: fPS,
+    eM: fEM, eJ: fEJ, eS: fES,
+    brochure, quote, formstack, phone, email,
+    mike, joel, steve, total
+  };
+}
+
+function getMonthRows(ym) {
+  const rows = [];
+  for (const [dt, vals] of dataMap.entries()) {
+    if (dt.startsWith(ym)) rows.push({ date: dt, vals });
+  }
+  rows.sort((a, b) => a.date.localeCompare(b.date));
+  return rows;
+}
+
+function aggregateMonth(ym, repFilter = "all", chFilter = "all") {
+  const rows = getMonthRows(ym);
+  const agg = {
+    ym, rows,
+    brochure: 0, quote: 0, formstack: 0, phone: 0, email: 0,
+    mike: 0, joel: 0, steve: 0, total: 0,
+    activeDays: 0, elapsedDays: 0, totalWorkdays: rows.length,
+    peakDay: null, peakTotal: -1
+  };
+  for (const r of rows) {
+    const m = dayMetrics(r.vals, repFilter, chFilter);
+    agg.brochure += m.brochure;
+    agg.quote += m.quote;
+    agg.formstack += m.formstack;
+    agg.phone += m.phone;
+    agg.email += m.email;
+    agg.mike += m.mike;
+    agg.joel += m.joel;
+    agg.steve += m.steve;
+    agg.total += m.total;
+    if (r.date <= TODAY) agg.elapsedDays++;
+    if (m.total > 0) agg.activeDays++;
+    if (m.total > agg.peakTotal && r.date <= TODAY) {
+      agg.peakTotal = m.total;
+      agg.peakDay = r.date;
+    }
+  }
+  return agg;
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#2563eb";
+}
+
+function pctDelta(curr, prev) {
+  if (!prev) return null;
+  return ((curr - prev) / prev) * 100;
+}
+
+function formatDeltaHtml(curr, prev, label = "vs LY") {
+  const d = pctDelta(curr, prev);
+  if (d === null) return `<span style="color:var(--muted);">No prior year</span>`;
+  const cls = d >= 0 ? "delta-up" : "delta-down";
+  const sign = d >= 0 ? "+" : "";
+  return `<span class="${cls} tabular">${sign}${d.toFixed(1)}%</span> <span style="color:var(--muted);">${label}${label ? " " : ""}(${prev})</span>`;
+}
+
+// =========================================================================
+// QUICK ENTRY (TODAY'S PER-REP INLINE LOGGER)
+// =========================================================================
+function setQuickEntryDate(dt) {
+  if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(dt)) return;
+  state.quickEntryDate = dt;
+  const ym = dt.slice(0, 7);
+  ensureMonthWeekdays(ym);
+  if (!dataMap.has(dt)) {
+    dataMap.set(dt, [0,0,0,0,0,0,0,0,0,0,0,0]);
+  }
+  if (state.selectedYM !== ym) {
+    state.selectedYM = ym;
+  }
+  renderCurrentMonth();
+}
+
+function focusTodayEntry() {
+  state.quickEntryDate = TODAY;
+  state.selectedYM = CURRENT_YM;
+  quickEntryCollapsed = false;
+  switchTab("month");
+  const card = document.getElementById("quick-entry-card");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function toggleQuickEntryCollapse() {
+  quickEntryCollapsed = !quickEntryCollapsed;
+  document.getElementById("qe-body").classList.toggle("hidden", quickEntryCollapsed);
+  document.getElementById("qe-collapse-btn").textContent = quickEntryCollapsed ? "Show" : "Hide";
+}
+
+function setQuickEntryMode(mode) {
+  state.quickEntryMode = mode === "direct" ? "direct" : "all";
+  updateActiveControls();
+  renderQuickEntry();
+}
+
+function stepQuickEntry(cellIdx, delta) {
+  const dt = state.quickEntryDate;
+  const cur = dataMap.has(dt) ? [...dataMap.get(dt)] : [0,0,0,0,0,0,0,0,0,0,0,0];
+  const next = Math.max(0, (cur[cellIdx] || 0) + delta);
+  if (next === cur[cellIdx]) return;
+  cur[cellIdx] = next;
+  saveDateOverride(dt, cur, true, cellIdx);
+  renderCurrentMonth();
+}
+
+function inputQuickEntry(cellIdx, valueStr) {
+  const dt = state.quickEntryDate;
+  const cur = dataMap.has(dt) ? [...dataMap.get(dt)] : [0,0,0,0,0,0,0,0,0,0,0,0];
+  const next = Math.max(0, parseInt(valueStr, 10) || 0);
+  if (next === cur[cellIdx]) return;
+  cur[cellIdx] = next;
+  saveDateOverride(dt, cur, true, cellIdx);
+  // Refresh metrics, charts, table & totals without destroying focused input
+  updateQuickEntryTotalsOnly();
+  renderKPIs();
+  renderWeeklySummary();
+  renderDailyTable();
+  requestAnimationFrame(renderDailyChart);
+}
+
+function updateQuickEntryTotalsOnly() {
+  const dt = state.quickEntryDate;
+  const vals = dataMap.get(dt) || [0,0,0,0,0,0,0,0,0,0,0,0];
+  const m = dayMetrics(vals);
+  const isToday = dt === TODAY;
+  document.getElementById("qe-day-total-badge").textContent = `${m.total} ${m.total === 1 ? "lead" : "leads"} ${isToday ? "today" : "on day"}`;
+  document.getElementById("qe-channel-totals").textContent =
+    `Brochure: ${m.brochure} · Quote: ${m.quote} · Phone: ${m.phone} · Email: ${m.email}`;
+
+  REPS.forEach(rep => {
+    const el = document.getElementById(`qe-rep-tot-${rep.key}`);
+    if (el) el.textContent = `${m[rep.key]} total`;
+  });
+}
+
+function renderQuickEntry() {
+  const dt = state.quickEntryDate;
+  const isToday = dt === TODAY;
+  const vals = dataMap.get(dt) || [0,0,0,0,0,0,0,0,0,0,0,0];
+  const m = dayMetrics(vals);
+
+  document.getElementById("qe-date").value = dt;
+  document.getElementById("qe-today-badge").textContent = isToday ? "Today" : "Selected Day";
+  document.getElementById("qe-heading").textContent = `Daily Lead Entry — ${formatFullDate(dt)}`;
+  document.getElementById("qe-jump-today").classList.toggle("hidden", isToday);
+  document.getElementById("qe-body").classList.toggle("hidden", quickEntryCollapsed);
+  document.getElementById("qe-collapse-btn").textContent = quickEntryCollapsed ? "Show" : "Hide";
+
+  updateQuickEntryTotalsOnly();
+  updateUndoButton();
+
+  const visibleChannels = state.quickEntryMode === "direct"
+    ? CHANNELS.filter(c => c.key === "phone" || c.key === "email")
+    : CHANNELS;
+
+  const grid = document.getElementById("qe-rep-grid");
+  grid.innerHTML = REPS.map(rep => {
+    const repTotal = m[rep.key];
+    return `
+      <div class="rep-entry-box">
+        <div class="rep-entry-head">
+          <div class="rep-name">
+            <span class="dot" style="background:var(${rep.colorVar});width:10px;height:10px;"></span>
+            <span>${rep.label}</span>
+          </div>
+          <span class="rep-total-pill tabular" id="qe-rep-tot-${rep.key}">${repTotal} total</span>
+        </div>
+        <div class="channel-rows">
+          ${visibleChannels.map(ch => {
+            const cellIdx = ch.idx[rep.offset];
+            const val = vals[cellIdx] || 0;
+            return `
+              <div class="channel-row">
+                <span class="channel-label">
+                  <span class="dot" style="background:var(${ch.colorVar});width:7px;height:7px;"></span>
+                  ${ch.label}
+                </span>
+                <div class="stepper">
+                  <button type="button" class="step-btn" onclick="stepQuickEntry(${cellIdx}, -1)" aria-label="Decrease ${rep.label} ${ch.label}">−</button>
+                  <input type="number" min="0" value="${val}" class="step-input tabular"
+                    aria-label="${rep.label} ${ch.label}"
+                    onchange="inputQuickEntry(${cellIdx}, this.value)"
+                    oninput="inputQuickEntry(${cellIdx}, this.value)" />
+                  <button type="button" class="step-btn plus" onclick="stepQuickEntry(${cellIdx}, 1)" aria-label="Increase ${rep.label} ${ch.label}">+</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// =========================================================================
+// NAVIGATION & FILTER ACTIONS
+// =========================================================================
+function switchTab(tab) {
+  state.tab = tab;
+  ["month", "overview", "history"].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+    document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+  });
+  if (tab === "month") renderCurrentMonth();
+  if (tab === "overview") renderOverview();
+  if (tab === "history") renderHistory();
+}
+
+function selectMonth(ym) {
+  state.selectedYM = ym;
+  if (state.tab !== "month") switchTab("month");
+  else renderCurrentMonth();
+}
+
+function stepMonth(delta) {
+  const months = getAvailableMonths(); // newest first
+  const idx = months.indexOf(state.selectedYM);
+  const nextIdx = idx - delta;
+  if (nextIdx >= 0 && nextIdx < months.length) {
+    selectMonth(months[nextIdx]);
+  }
+}
+
+function setRepFilter(rep) {
+  state.repFilter = rep;
+  renderCurrentMonth();
+}
+
+function setChannelFilter(ch) {
+  state.channelFilter = ch;
+  renderCurrentMonth();
+}
+
+function setDailyChartMode(mode) {
+  state.dailyChartMode = mode;
+  updateActiveControls();
+  renderDailyChart();
+}
+
+function setLogSort(sort) {
+  state.logSort = sort;
+  updateActiveControls();
+  renderDailyTable();
+}
+
+function setLogDensity(density) {
+  state.logDensity = density;
+  updateActiveControls();
+  renderDailyTable();
+}
+
+function setMonthlyChartMode(mode) {
+  state.monthlyChartMode = mode;
+  updateActiveControls();
+  renderMonthlyChart();
+}
+
+function setFYFilter(fy) {
+  state.fyFilter = fy;
+  updateActiveControls();
+  renderMonthlyTable();
+}
+
+function updateActiveControls() {
+  document.querySelectorAll("#rep-filter-group .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.rep === state.repFilter);
+  });
+  document.getElementById("qe-mode-all")?.classList.toggle("active", state.quickEntryMode === "all");
+  document.getElementById("qe-mode-direct")?.classList.toggle("active", state.quickEntryMode === "direct");
+  document.getElementById("chart-mode-rep").classList.toggle("active", state.dailyChartMode === "rep");
+  document.getElementById("chart-mode-channel").classList.toggle("active", state.dailyChartMode === "channel");
+  document.getElementById("sort-desc").classList.toggle("active", state.logSort === "desc");
+  document.getElementById("sort-asc").classList.toggle("active", state.logSort === "asc");
+  document.getElementById("density-summary").classList.toggle("active", state.logDensity === "summary");
+  document.getElementById("density-detailed").classList.toggle("active", state.logDensity === "detailed");
+  document.getElementById("mchart-timeline").classList.toggle("active", state.monthlyChartMode === "timeline");
+  document.getElementById("mchart-yoy").classList.toggle("active", state.monthlyChartMode === "yoy");
+  ["all", "FY27", "FY26", "FY25"].forEach(fy => {
+    const el = document.getElementById(`fy-${fy}`);
+    if (el) el.classList.toggle("active", state.fyFilter === fy);
+  });
+}
+
+// =========================================================================
+// RENDER: CURRENT MONTH VIEW
+// =========================================================================
+function renderMonthSelector() {
+  const months = getAvailableMonths();
+  const sel = document.getElementById("month-select");
+  sel.innerHTML = months.map(ym => {
+    const tag = ym === CURRENT_YM ? " (Current)" : "";
+    return `<option value="${ym}" ${ym === state.selectedYM ? "selected" : ""}>${formatYM(ym)}${tag}</option>`;
+  }).join("");
+
+  const idx = months.indexOf(state.selectedYM);
+  document.getElementById("btn-prev-month").disabled = idx >= months.length - 1;
+  document.getElementById("btn-next-month").disabled = idx <= 0;
+
+  const isCurrent = state.selectedYM === CURRENT_YM;
+  document.getElementById("current-month-badge").classList.toggle("hidden", !isCurrent);
+  document.getElementById("btn-jump-current").classList.toggle("hidden", isCurrent);
+  document.getElementById("upcoming-toggle-wrap").classList.toggle("hidden", !isCurrent);
+}
+
+function renderKPIs() {
+  const ym = state.selectedYM;
+  const agg = aggregateMonth(ym, state.repFilter, state.channelFilter);
+  const priorYM = getPriorYM(ym);
+  const priorHasData = getMonthRows(priorYM).length > 0;
+  const priorAgg = priorHasData ? aggregateMonth(priorYM, state.repFilter, state.channelFilter) : null;
+  const teamAgg = aggregateMonth(ym, "all", state.channelFilter);
+
+  const isCurrent = ym === CURRENT_YM;
+  const avgDiv = isCurrent ? Math.max(agg.elapsedDays, 1) : Math.max(agg.totalWorkdays, 1);
+  const avgPerDay = agg.total / avgDiv;
+
+  let foot1 = "";
+  if (isCurrent && agg.elapsedDays > 0 && agg.totalWorkdays > agg.elapsedDays) {
+    const proj = Math.round((agg.total / agg.elapsedDays) * agg.totalWorkdays);
+    const pDelta = priorAgg && priorAgg.total > 0 ? pctDelta(proj, priorAgg.total) : null;
+    const pCls = pDelta !== null && pDelta >= 0 ? "delta-up" : "delta-warn";
+    foot1 = `
+      <div class="kpi-foot">
+        <span style="color:var(--muted);">MTD Pace (${agg.elapsedDays}/${agg.totalWorkdays}d)</span>
+        <span class="${pCls} tabular">~${proj} ${pDelta !== null ? `(${pDelta >= 0 ? "+" : ""}${pDelta.toFixed(0)}%)` : ""}</span>
+      </div>`;
+  } else if (priorAgg) {
+    foot1 = `
+      <div class="kpi-foot">
+        <span style="color:var(--muted);">${formatShortYM(priorYM)} Total</span>
+        <span class="tabular" style="font-weight:700;">${priorAgg.total} leads</span>
+      </div>`;
+  }
+
+  const chDenom = Math.max(agg.total, 1);
+  const repList = [
+    { key: "mike",  name: "Mike",  val: teamAgg.mike,  color: "var(--chart-1)" },
+    { key: "joel",  name: "Joel",  val: teamAgg.joel,  color: "var(--chart-2)" },
+    { key: "steve", name: "Steve", val: teamAgg.steve, color: "var(--chart-3)" },
+  ].sort((a, b) => b.val - a.val);
+  const teamDenom = Math.max(teamAgg.total, 1);
+
+  document.getElementById("kpi-grid").innerHTML = `
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-label">${isCurrent ? "Month-to-Date Leads" : "Total Month Leads"}</span>
+          <span class="badge">${formatShortYM(ym)}</span>
+        </div>
+        <div class="kpi-value tabular">${agg.total}</div>
+        <div class="kpi-sub">${priorAgg ? formatDeltaHtml(agg.total, priorAgg.total, `vs ${formatShortYM(priorYM)}`) : "Baseline year"}</div>
+      </div>
+      ${foot1}
+    </div>
+
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-label">Daily Average</span>
+          <span style="font-size:12px;color:var(--muted);" class="tabular">${agg.activeDays} active days</span>
+        </div>
+        <div class="kpi-value tabular">${avgPerDay.toFixed(1)}<span style="font-size:13px;font-weight:500;color:var(--muted);margin-left:5px;">/ workday</span></div>
+        <div class="kpi-sub">${agg.peakDay && agg.peakTotal > 0 ? `Peak: <strong style="color:var(--fg);">${agg.peakTotal}</strong> on ${formatNiceDate(agg.peakDay)}` : "No leads logged yet"}</div>
+      </div>
+      <div class="kpi-foot">
+        <span style="color:var(--muted);">Formstack Share</span>
+        <span class="tabular" style="font-weight:700;">${agg.total > 0 ? Math.round((agg.formstack / agg.total) * 100) : 0}% (${agg.formstack})</span>
+      </div>
+    </div>
+
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-top" style="margin-bottom:8px;">
+          <span class="kpi-label">Channel Breakdown</span>
+          <span style="font-size:12px;color:var(--muted);" class="tabular">${agg.quote} Quotes</span>
+        </div>
+        <div class="bar-track">
+          <div style="width:${(agg.quote / chDenom) * 100}%;background:var(--chart-2);" title="Quote: ${agg.quote}"></div>
+          <div style="width:${(agg.brochure / chDenom) * 100}%;background:var(--chart-1);" title="Brochure: ${agg.brochure}"></div>
+          <div style="width:${(agg.phone / chDenom) * 100}%;background:var(--chart-4);" title="Phone: ${agg.phone}"></div>
+          <div style="width:${(agg.email / chDenom) * 100}%;background:var(--chart-5);" title="Email: ${agg.email}"></div>
+        </div>
+        <div class="channel-legend-grid">
+          <div class="channel-legend-item">
+            <span class="legend-item" style="color:var(--muted);"><span class="dot" style="background:var(--chart-2)"></span>Quote</span>
+            <strong class="tabular">${agg.quote}</strong>
+          </div>
+          <div class="channel-legend-item">
+            <span class="legend-item" style="color:var(--muted);"><span class="dot" style="background:var(--chart-1)"></span>Brochure</span>
+            <strong class="tabular">${agg.brochure}</strong>
+          </div>
+          <div class="channel-legend-item">
+            <span class="legend-item" style="color:var(--muted);"><span class="dot" style="background:var(--chart-4)"></span>Phone</span>
+            <strong class="tabular">${agg.phone}</strong>
+          </div>
+          <div class="channel-legend-item">
+            <span class="legend-item" style="color:var(--muted);"><span class="dot" style="background:var(--chart-5)"></span>Email</span>
+            <strong class="tabular">${agg.email}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Team Split</span>
+        <span style="font-size:12px;color:var(--muted);">Click to filter</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${repList.map(r => {
+          const pct = Math.round((r.val / teamDenom) * 100);
+          const sel = state.repFilter === r.key;
+          return `
+            <button class="rep-bar-btn ${sel ? "selected" : ""}" onclick="setRepFilter('${sel ? "all" : r.key}')">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                <span class="legend-item" style="font-weight:600;"><span class="dot" style="background:${r.color}"></span>${r.name}</span>
+                <span class="tabular"><strong>${r.val}</strong> <span style="color:var(--muted);">(${pct}%)</span></span>
+              </div>
+              <div class="bar-track bar-track-sm">
+                <div style="width:${pct}%;background:${r.color};"></div>
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// =========================================================================
+// DAILY BAR CHART (CANVAS)
+// =========================================================================
+function renderDailyChart() {
+  const canvas = document.getElementById("daily-chart");
+  const wrap = document.getElementById("daily-chart-wrap");
+  if (!canvas || !wrap) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+  if (w <= 0 || h <= 0) return;
+
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const ym = state.selectedYM;
+  const showUpcoming = document.getElementById("toggle-upcoming")?.checked;
+  let rows = getMonthRows(ym);
+  if (ym === CURRENT_YM && !showUpcoming) {
+    rows = rows.filter(r => r.date <= TODAY);
+  }
+
+  document.getElementById("daily-chart-title").textContent = `Daily Lead Volume — ${formatYM(ym)}`;
+
+  const fg = cssVar("--fg");
+  const muted = cssVar("--muted");
+  const border = cssVar("--border-subtle");
+  const primary = cssVar("--primary");
+
+  const series = state.dailyChartMode === "rep"
+    ? [
+        { key: "mike",  label: "Mike",  color: cssVar("--chart-1") },
+        { key: "joel",  label: "Joel",  color: cssVar("--chart-2") },
+        { key: "steve", label: "Steve", color: cssVar("--chart-3") },
+      ]
+    : [
+        { key: "quote",    label: "Quote",    color: cssVar("--chart-2") },
+        { key: "brochure", label: "Brochure", color: cssVar("--chart-1") },
+        { key: "phone",    label: "Phone",    color: cssVar("--chart-4") },
+        { key: "email",    label: "Email",    color: cssVar("--chart-5") },
+      ];
+
+  document.getElementById("daily-chart-legend").innerHTML = series.map(s =>
+    `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`
+  ).join("") + (ym === CURRENT_YM ? `<span class="legend-item" style="margin-left:auto;"><span class="dot" style="background:${primary}"></span>Today (${formatNiceDate(TODAY).slice(5)})</span>` : "");
+
+  const pad = { top: 20, right: 12, bottom: 28, left: 32 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const items = rows.map(r => ({ date: r.date, m: dayMetrics(r.vals, state.repFilter, state.channelFilter) }));
+  const maxVal = Math.max(5, ...items.map(i => i.m.total));
+  const step = maxVal <= 10 ? 2 : maxVal <= 25 ? 5 : 10;
+  const yMax = Math.ceil(maxVal / step) * step;
+
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let v = 0; v <= yMax; v += step) {
+    const y = pad.top + plotH - (v / yMax) * plotH;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+
+    ctx.fillStyle = muted;
+    ctx.fillText(String(v), pad.left - 8, y);
+  }
+
+  dailyBarRects = [];
+  const count = Math.max(items.length, 1);
+  const slotW = plotW / count;
+  const barW = Math.max(6, Math.min(28, slotW * 0.66));
+
+  items.forEach((it, idx) => {
+    const cx = pad.left + slotW * idx + slotW / 2;
+    const bx = cx - barW / 2;
+
+    if (it.date === TODAY) {
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = primary;
+      ctx.fillRect(cx - slotW / 2, pad.top, slotW, plotH);
+      ctx.restore();
+    }
+
+    let curY = pad.top + plotH;
+    series.forEach(s => {
+      const val = it.m[s.key] || 0;
+      if (val <= 0) return;
+      const segH = (val / yMax) * plotH;
+      curY -= segH;
+      ctx.fillStyle = s.color;
+      ctx.fillRect(bx, curY, barW, Math.max(segH - 0.5, 1));
+    });
+
+    if (it.m.total > 0 && slotW >= 22) {
+      ctx.fillStyle = it.date === TODAY ? primary : fg;
+      ctx.font = "600 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(String(it.m.total), cx, curY - 3);
+    }
+
+    const dayNum = Number(it.date.slice(8, 10));
+    if (count <= 22 || idx % 2 === 0 || it.date === TODAY) {
+      ctx.fillStyle = it.date === TODAY ? primary : muted;
+      ctx.font = it.date === TODAY ? "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(String(dayNum), cx, pad.top + plotH + 8);
+    }
+
+    dailyBarRects.push({ x: cx - slotW / 2, y: pad.top, w: slotW, h: plotH, item: it });
+  });
+}
+
+// =========================================================================
+// WEEKLY SUMMARY & DAILY TABLE
+// =========================================================================
+function groupByWeeks(rows) {
+  const map = new Map();
+  for (const r of rows) {
+    const mon = getMondayOf(r.date);
+    if (!map.has(mon)) map.set(mon, []);
+    map.get(mon).push(r);
+  }
+  return Array.from(map.entries()).map(([mon, days]) => {
+    let total=0, mike=0, joel=0, steve=0, brochure=0, quote=0, phone=0, email=0;
+    for (const d of days) {
+      const m = dayMetrics(d.vals, state.repFilter, state.channelFilter);
+      total+=m.total; mike+=m.mike; joel+=m.joel; steve+=m.steve;
+      brochure+=m.brochure; quote+=m.quote; phone+=m.phone; email+=m.email;
+    }
+    return { monday: mon, days, total, mike, joel, steve, brochure, quote, phone, email };
+  });
+}
+
+function renderWeeklySummary() {
+  const ym = state.selectedYM;
+  const showUpcoming = document.getElementById("toggle-upcoming")?.checked;
+  let rows = getMonthRows(ym);
+  if (ym === CURRENT_YM && !showUpcoming) {
+    rows = rows.filter(r => r.date <= TODAY);
+  }
+
+  const weeks = groupByWeeks(rows).reverse();
+  const maxWk = Math.max(1, ...weeks.map(w => w.total));
+  document.getElementById("week-count-badge").textContent = `${weeks.length} wks`;
+
+  document.getElementById("weekly-summary-list").innerHTML = weeks.map(wk => {
+    const first = wk.days[0].date;
+    const last = wk.days[wk.days.length - 1].date;
+    const isCurrentWk = wk.days.some(d => d.date === TODAY);
+    const label = first === last
+      ? `${SHORT_MONTHS[Number(first.slice(5,7))-1]} ${Number(first.slice(8))}`
+      : `${SHORT_MONTHS[Number(first.slice(5,7))-1]} ${Number(first.slice(8))}–${Number(last.slice(8))}`;
+    const pct = Math.round((wk.total / maxWk) * 100);
+    return `
+      <div class="week-item ${isCurrentWk ? "current" : ""}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;">
+            <span>${label}</span>
+            ${isCurrentWk ? `<span class="badge badge-solid" style="padding:1px 7px;font-size:11px;">This Wk</span>` : ""}
+          </div>
+          <span class="tabular" style="font-weight:800;font-size:14px;">${wk.total}</span>
+        </div>
+        <div class="bar-track bar-track-sm" style="margin-bottom:6px;">
+          <div style="width:${pct}%;background:var(--primary);"></div>
+        </div>
+        <div class="tabular" style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+          <span>M:${wk.mike} · J:${wk.joel} · S:${wk.steve}</span>
+          <span>Q:${wk.quote} · B:${wk.brochure}${wk.phone + wk.email > 0 ? ` · D:${wk.phone + wk.email}` : ""}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderDailyTable() {
+  const ym = state.selectedYM;
+  const showUpcoming = document.getElementById("toggle-upcoming")?.checked;
+  let rows = getMonthRows(ym);
+  if (ym === CURRENT_YM && !showUpcoming) {
+    rows = rows.filter(r => r.date <= TODAY);
+  }
+
+  document.getElementById("daily-log-heading").textContent = `Daily Log — ${formatYM(ym)}`;
+  document.getElementById("daily-log-count").textContent = `${rows.length} workdays`;
+
+  let weeks = groupByWeeks(rows);
+  if (state.logSort === "desc") {
+    weeks = weeks.reverse().map(w => ({ ...w, days: [...w.days].reverse() }));
+  }
+
+  const table = document.getElementById("daily-table");
+  const fmtZ = (v) => v === 0 ? `<span class="zero-dim">0</span>` : v;
+
+  if (state.logDensity === "summary") {
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th class="num">Brochure</th>
+          <th class="num">Quote</th>
+          <th class="num">Phone</th>
+          <th class="num">Email</th>
+          <th class="num col-sep"><span class="dot" style="background:var(--chart-1);margin-right:5px;"></span>Mike</th>
+          <th class="num"><span class="dot" style="background:var(--chart-2);margin-right:5px;"></span>Joel</th>
+          <th class="num"><span class="dot" style="background:var(--chart-3);margin-right:5px;"></span>Steve</th>
+          <th class="num" style="color:var(--fg);">Day Total</th>
+          <th class="num"></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${weeks.map(wk => {
+          const dayRows = wk.days.map(r => {
+            const m = dayMetrics(r.vals, state.repFilter, state.channelFilter);
+            const isToday = r.date === TODAY;
+            const isFuture = r.date > TODAY;
+            return `
+              <tr class="clickable ${isToday ? "row-today" : ""} ${isFuture ? "row-future" : ""}" onclick="openEditor('${r.date}')">
+                <td style="font-weight:600;">
+                  ${formatNiceDate(r.date)}
+                  ${isToday ? `<span class="badge badge-solid" style="margin-left:6px;padding:1px 7px;font-size:11px;">Today</span>` : ""}
+                  ${isFuture ? `<span class="badge" style="margin-left:6px;padding:1px 7px;font-size:11px;">Upcoming</span>` : ""}
+                </td>
+                <td class="num">${fmtZ(m.brochure)}</td>
+                <td class="num">${fmtZ(m.quote)}</td>
+                <td class="num">${fmtZ(m.phone)}</td>
+                <td class="num">${fmtZ(m.email)}</td>
+                <td class="num col-sep">${fmtZ(m.mike)}</td>
+                <td class="num">${fmtZ(m.joel)}</td>
+                <td class="num">${fmtZ(m.steve)}</td>
+                <td class="num" style="font-weight:800;">${fmtZ(m.total)}</td>
+                <td class="num"><span class="link-text">Edit</span></td>
+              </tr>
+            `;
+          }).join("");
+
+          const subtotal = `
+            <tr class="row-subtotal">
+              <td style="color:var(--muted);">Week Total (wk of ${formatNiceDate(wk.monday).slice(5)})</td>
+              <td class="num">${wk.brochure}</td>
+              <td class="num">${wk.quote}</td>
+              <td class="num">${wk.phone}</td>
+              <td class="num">${wk.email}</td>
+              <td class="num col-sep">${wk.mike}</td>
+              <td class="num">${wk.joel}</td>
+              <td class="num">${wk.steve}</td>
+              <td class="num" style="color:var(--primary);">${wk.total}</td>
+              <td></td>
+            </tr>
+          `;
+          return dayRows + subtotal;
+        }).join("")}
+      </tbody>
+    `;
+  } else {
+    const cell = (v) => v === 0 ? `<span class="zero-dim">·</span>` : `<strong>${v}</strong>`;
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th rowspan="2" style="vertical-align:bottom;">Date</th>
+          <th colspan="3" class="center col-sep">Brochure</th>
+          <th colspan="3" class="center col-sep">Quote</th>
+          <th colspan="3" class="center col-sep">Phone</th>
+          <th colspan="3" class="center col-sep">Email</th>
+          <th rowspan="2" class="num col-sep" style="vertical-align:bottom;color:var(--fg);">Total</th>
+        </tr>
+        <tr>
+          ${Array(4).fill(`<th class="center col-sep" style="font-weight:500;">M</th><th class="center" style="font-weight:500;">J</th><th class="center" style="font-weight:500;">S</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+        ${weeks.map(wk => {
+          let bM=0,bJ=0,bS=0,qM=0,qJ=0,qS=0,pM=0,pJ=0,pS=0,eM=0,eJ=0,eS=0;
+          const dayRows = wk.days.map(r => {
+            const m = dayMetrics(r.vals, state.repFilter, state.channelFilter);
+            bM+=m.bM; bJ+=m.bJ; bS+=m.bS; qM+=m.qM; qJ+=m.qJ; qS+=m.qS;
+            pM+=m.pM; pJ+=m.pJ; pS+=m.pS; eM+=m.eM; eJ+=m.eJ; eS+=m.eS;
+            const isToday = r.date === TODAY;
+            return `
+              <tr class="clickable ${isToday ? "row-today" : ""}" onclick="openEditor('${r.date}')">
+                <td style="font-weight:600;">${formatNiceDate(r.date)} ${isToday ? `<span class="badge badge-solid" style="margin-left:5px;padding:1px 6px;font-size:11px;">Today</span>` : ""}</td>
+                <td class="center tabular col-sep">${cell(m.bM)}</td><td class="center tabular">${cell(m.bJ)}</td><td class="center tabular">${cell(m.bS)}</td>
+                <td class="center tabular col-sep">${cell(m.qM)}</td><td class="center tabular">${cell(m.qJ)}</td><td class="center tabular">${cell(m.qS)}</td>
+                <td class="center tabular col-sep">${cell(m.pM)}</td><td class="center tabular">${cell(m.pJ)}</td><td class="center tabular">${cell(m.pS)}</td>
+                <td class="center tabular col-sep">${cell(m.eM)}</td><td class="center tabular">${cell(m.eJ)}</td><td class="center tabular">${cell(m.eS)}</td>
+                <td class="num col-sep" style="font-weight:800;">${m.total}</td>
+              </tr>
+            `;
+          }).join("");
+
+          return dayRows + `
+            <tr class="row-subtotal">
+              <td style="color:var(--muted);">Week Total</td>
+              <td class="center tabular col-sep">${bM}</td><td class="center tabular">${bJ}</td><td class="center tabular">${bS}</td>
+              <td class="center tabular col-sep">${qM}</td><td class="center tabular">${qJ}</td><td class="center tabular">${qS}</td>
+              <td class="center tabular col-sep">${pM}</td><td class="center tabular">${pJ}</td><td class="center tabular">${pS}</td>
+              <td class="center tabular col-sep">${eM}</td><td class="center tabular">${eJ}</td><td class="center tabular">${eS}</td>
+              <td class="num col-sep" style="color:var(--primary);">${wk.total}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    `;
+  }
+}
+
+function renderCurrentMonth() {
+  renderMonthSelector();
+  updateActiveControls();
+  renderQuickEntry();
+  renderKPIs();
+  renderWeeklySummary();
+  renderDailyTable();
+  requestAnimationFrame(renderDailyChart);
+}
+
+// =========================================================================
+// RENDER: MONTHLY OVERVIEW (YoY)
+// =========================================================================
+function renderOverview() {
+  updateActiveControls();
+  const cur = aggregateMonth(CURRENT_YM);
+  const priorYM = getPriorYM(CURRENT_YM);
+  const prev = getMonthRows(priorYM).length > 0 ? aggregateMonth(priorYM) : null;
+  const proj = Math.round((cur.total / Math.max(cur.elapsedDays, 1)) * Math.max(cur.totalWorkdays, 1));
+  const pctDone = Math.round((cur.elapsedDays / Math.max(cur.totalWorkdays, 1)) * 100);
+
+  document.getElementById("overview-spotlight").innerHTML = `
+    <div class="spotlight-row">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-solid">Current Month</span>
+          <h2 class="section-title" style="font-size:16px;">${formatYM(CURRENT_YM)}</h2>
+        </div>
+        <p class="section-sub" style="margin-top:4px;">
+          ${cur.elapsedDays} of ${cur.totalWorkdays} workdays complete (${pctDone}%) · Pacing toward <strong style="color:var(--fg);">~${proj}</strong> leads${prev ? ` vs ${prev.total} in ${formatShortYM(priorYM)}` : ""}
+        </p>
+      </div>
+      <div class="spotlight-stats tabular">
+        <div>
+          <div style="font-size:12px;color:var(--muted);">MTD Total</div>
+          <div style="font-size:22px;font-weight:800;">${cur.total}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);">Mike / Joel / Steve</div>
+          <div style="font-size:14px;font-weight:700;">${cur.mike} / ${cur.joel} / ${cur.steve}</div>
+        </div>
+        <button class="btn btn-primary" onclick="selectMonth('${CURRENT_YM}')">Open Daily View →</button>
+      </div>
+    </div>
+  `;
+
+  renderMonthlyTable();
+  requestAnimationFrame(renderMonthlyChart);
+}
+
+function renderMonthlyChart() {
+  const canvas = document.getElementById("monthly-chart");
+  const wrap = document.getElementById("monthly-chart-wrap");
+  if (!canvas || !wrap) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+  if (w <= 0 || h <= 0) return;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const fg = cssVar("--fg");
+  const muted = cssVar("--muted");
+  const border = cssVar("--border-subtle");
+  const primary = cssVar("--primary");
+
+  const pad = { top: 20, right: 14, bottom: 32, left: 36 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, w, h);
+  monthlyBarRects = [];
+
+  if (state.monthlyChartMode === "timeline") {
+    const months = getAvailableMonths().reverse();
+    document.getElementById("monthly-chart-title").textContent = `Monthly Lead Volume — All ${months.length} Months (By Rep)`;
+    const aggs = months.map(ym => aggregateMonth(ym));
+    const maxVal = Math.max(50, ...aggs.map(a => a.total));
+    const yMax = Math.ceil(maxVal / 50) * 50;
+
+    const repSeries = [
+      { key: "mike",  label: "Mike",  color: cssVar("--chart-1") },
+      { key: "joel",  label: "Joel",  color: cssVar("--chart-2") },
+      { key: "steve", label: "Steve", color: cssVar("--chart-3") },
+    ];
+    document.getElementById("monthly-chart-legend").innerHTML = repSeries.map(s =>
+      `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`
+    ).join("") + `<span class="legend-item" style="margin-left:auto;"><span class="dot" style="background:${primary}"></span>Current Month (${formatShortYM(CURRENT_YM)})</span>`;
+
+    ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let v = 0; v <= yMax; v += 50) {
+      const y = pad.top + plotH - (v / yMax) * plotH;
+      ctx.strokeStyle = border;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+      ctx.fillStyle = muted;
+      ctx.fillText(String(v), pad.left - 8, y);
+    }
+
+    const slotW = plotW / aggs.length;
+    const barW = Math.max(8, Math.min(26, slotW * 0.65));
+
+    aggs.forEach((a, idx) => {
+      const cx = pad.left + slotW * idx + slotW / 2;
+      const bx = cx - barW / 2;
+
+      if (a.ym === CURRENT_YM) {
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = primary;
+        ctx.fillRect(cx - slotW / 2, pad.top, slotW, plotH);
+        ctx.restore();
+      }
+
+      let curY = pad.top + plotH;
+      repSeries.forEach(s => {
+        const segH = (a[s.key] / yMax) * plotH;
+        curY -= segH;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(bx, curY, barW, Math.max(segH - 0.5, 0));
+      });
+
+      if (slotW >= 26) {
+        ctx.fillStyle = a.ym === CURRENT_YM ? primary : fg;
+        ctx.font = "600 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(String(a.total), cx, curY - 3);
+      }
+
+      if (aggs.length <= 16 || idx % 2 === 0 || a.ym === CURRENT_YM) {
+        ctx.fillStyle = a.ym === CURRENT_YM ? primary : muted;
+        ctx.font = a.ym === CURRENT_YM ? "700 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(formatShortYM(a.ym), cx, pad.top + plotH + 8);
+      }
+
+      monthlyBarRects.push({ x: cx - slotW / 2, y: pad.top, w: slotW, h: plotH, type: "timeline", agg: a });
+    });
+  } else {
+    document.getElementById("monthly-chart-title").textContent = "Year-over-Year Comparison (Fiscal Year: Oct – Sep)";
+    const fyOrder = [10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const fyDefs = [
+      { key: "FY25", label: "FY 2024–25", color: cssVar("--chart-3"), ymFor: m => (m >= 10 ? `2024-${String(m).padStart(2,"0")}` : `2025-${String(m).padStart(2,"0")}`) },
+      { key: "FY26", label: "FY 2025–26", color: cssVar("--chart-2"), ymFor: m => (m >= 10 ? `2025-${String(m).padStart(2,"0")}` : `2026-${String(m).padStart(2,"0")}`) },
+      { key: "FY27", label: "FY 2026–27 (Current)", color: cssVar("--chart-1"), ymFor: m => (m >= 10 ? `2026-${String(m).padStart(2,"0")}` : `2027-${String(m).padStart(2,"0")}`) },
+    ];
+    document.getElementById("monthly-chart-legend").innerHTML = fyDefs.map(s =>
+      `<span class="legend-item"><span class="legend-swatch" style="background:${s.color}"></span>${s.label}</span>`
+    ).join("");
+
+    let maxVal = 100;
+    const groups = fyOrder.map(m => {
+      const vals = fyDefs.map(fy => {
+        const ym = fy.ymFor(m);
+        const tot = getMonthRows(ym).length > 0 ? aggregateMonth(ym).total : null;
+        if (tot !== null && tot > maxVal) maxVal = tot;
+        return { fy: fy.key, label: fy.label, ym, total: tot, color: fy.color };
+      });
+      return { monthNum: m, name: SHORT_MONTHS[m - 1], vals };
+    });
+
+    const yMax = Math.ceil(maxVal / 50) * 50;
+    const curMonthNum = Number(CURRENT_YM.slice(5, 7));
+
+    ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let v = 0; v <= yMax; v += 50) {
+      const y = pad.top + plotH - (v / yMax) * plotH;
+      ctx.strokeStyle = border;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+      ctx.fillStyle = muted;
+      ctx.fillText(String(v), pad.left - 8, y);
+    }
+
+    const slotW = plotW / groups.length;
+    const subW = Math.max(5, Math.min(16, (slotW * 0.72) / 3));
+
+    groups.forEach((g, idx) => {
+      const cx = pad.left + slotW * idx + slotW / 2;
+      const isCur = g.monthNum === curMonthNum;
+      if (isCur) {
+        ctx.save();
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = primary;
+        ctx.fillRect(cx - slotW / 2, pad.top, slotW, plotH);
+        ctx.restore();
+      }
+      const startX = cx - (subW * 3 + 4) / 2;
+      g.vals.forEach((v, j) => {
+        if (v.total === null) return;
+        const bh = (v.total / yMax) * plotH;
+        ctx.fillStyle = v.color;
+        ctx.fillRect(startX + j * (subW + 2), pad.top + plotH - bh, subW, bh);
+      });
+
+      ctx.fillStyle = isCur ? primary : muted;
+      ctx.font = isCur ? "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(g.name, cx, pad.top + plotH + 8);
+
+      const targetYM = g.vals[2].total !== null ? g.vals[2].ym : (g.vals[1].total !== null ? g.vals[1].ym : g.vals[0].ym);
+      monthlyBarRects.push({ x: cx - slotW / 2, y: pad.top, w: slotW, h: plotH, type: "yoy", group: g, targetYM });
+    });
+  }
+}
+
+function renderMonthlyTable() {
+  let months = getAvailableMonths();
+  if (state.fyFilter !== "all") {
+    months = months.filter(ym => getFiscalYear(ym) === state.fyFilter);
+  }
+
+  let tM=0, tJ=0, tS=0, tB=0, tQ=0, tP=0, tE=0, tAll=0;
+
+  const rowsHtml = months.map(ym => {
+    const a = aggregateMonth(ym);
+    const priorYM = getPriorYM(ym);
+    const priorTot = getMonthRows(priorYM).length > 0 ? aggregateMonth(priorYM).total : null;
+    const isCur = ym === CURRENT_YM;
+    tM+=a.mike; tJ+=a.joel; tS+=a.steve; tB+=a.brochure; tQ+=a.quote; tP+=a.phone; tE+=a.email; tAll+=a.total;
+
+    return `
+      <tr class="clickable ${isCur ? "row-today" : ""}" onclick="selectMonth('${ym}')">
+        <td style="font-weight:700;">
+          ${formatYM(ym)}
+          ${isCur ? `<span class="badge badge-solid" style="margin-left:6px;padding:1px 7px;font-size:11px;">Current</span>` : ""}
+        </td>
+        <td class="num">${a.mike}</td>
+        <td class="num">${a.joel}</td>
+        <td class="num">${a.steve}</td>
+        <td class="num col-sep" style="color:var(--muted);">${a.brochure}</td>
+        <td class="num" style="color:var(--muted);">${a.quote}</td>
+        <td class="num" style="color:var(--muted);">${a.phone}</td>
+        <td class="num" style="color:var(--muted);">${a.email}</td>
+        <td class="num col-sep" style="font-weight:800;">${a.total}</td>
+        <td class="num" style="color:var(--muted);">${priorTot !== null ? priorTot : "—"}</td>
+        <td class="num">${priorTot !== null ? formatDeltaHtml(a.total, priorTot, "") : "—"}</td>
+        <td class="num"><span class="link-text">View →</span></td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("monthly-table").innerHTML = `
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th class="num">Mike</th>
+        <th class="num">Joel</th>
+        <th class="num">Steve</th>
+        <th class="num col-sep">Brochure</th>
+        <th class="num">Quote</th>
+        <th class="num">Phone</th>
+        <th class="num">Email</th>
+        <th class="num col-sep" style="color:var(--fg);">Total</th>
+        <th class="num">Prior Yr</th>
+        <th class="num">YoY Δ</th>
+        <th class="num"></th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+    <tfoot>
+      <tr>
+        <td>Period Total (${months.length} mo)</td>
+        <td class="num">${tM}</td>
+        <td class="num">${tJ}</td>
+        <td class="num">${tS}</td>
+        <td class="num col-sep">${tB}</td>
+        <td class="num">${tQ}</td>
+        <td class="num">${tP}</td>
+        <td class="num">${tE}</td>
+        <td class="num col-sep" style="color:var(--primary);">${tAll}</td>
+        <td colspan="3"></td>
+      </tr>
+    </tfoot>
+  `;
+}
+
+// =========================================================================
+// RENDER: ALL HISTORY ACCORDION
+// =========================================================================
+function toggleHistoryMonth(ym) {
+  if (state.expandedHistory.has(ym)) state.expandedHistory.delete(ym);
+  else state.expandedHistory.add(ym);
+  renderHistory();
+}
+
+function expandAllHistory(open) {
+  state.expandedHistory = open ? new Set(getAvailableMonths()) : new Set();
+  renderHistory();
+}
+
+function renderHistory() {
+  const q = (document.getElementById("history-search").value || "").trim().toLowerCase();
+  const minVal = Math.max(0, Number(document.getElementById("history-min").value || 0));
+  const months = getAvailableMonths();
+
+  const cards = [];
+  for (const ym of months) {
+    const label = formatYM(ym).toLowerCase();
+    const rows = getMonthRows(ym).filter(r => {
+      if (ym === CURRENT_YM && r.date > TODAY) return false;
+      const m = dayMetrics(r.vals);
+      if (m.total < minVal) return false;
+      if (!q) return true;
+      return r.date.includes(q) || label.includes(q) || formatNiceDate(r.date).toLowerCase().includes(q);
+    });
+    if (rows.length === 0) continue;
+
+    const agg = aggregateMonth(ym);
+    const isOpen = state.expandedHistory.has(ym) || Boolean(q) || minVal > 0;
+    const isCur = ym === CURRENT_YM;
+
+    cards.push(`
+      <div class="card acc-card ${isCur ? "current" : ""}">
+        <button class="acc-trigger" onclick="toggleHistoryMonth('${ym}')">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg class="chevron ${isOpen ? "open" : ""}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="9 18 15 12 9 6"/></svg>
+            <span style="font-size:14px;font-weight:700;">${formatYM(ym)}</span>
+            ${isCur ? `<span class="badge badge-solid" style="padding:1px 8px;font-size:11px;">Current Month</span>` : ""}
+            <span style="font-size:12px;color:var(--muted);">${rows.length} days</span>
+          </div>
+          <div class="tabular" style="display:flex;align-items:center;gap:14px;font-size:12.5px;">
+            <span style="color:var(--muted);">M: <strong style="color:var(--fg);">${agg.mike}</strong></span>
+            <span style="color:var(--muted);">J: <strong style="color:var(--fg);">${agg.joel}</strong></span>
+            <span style="color:var(--muted);">S: <strong style="color:var(--fg);">${agg.steve}</strong></span>
+            <span class="badge badge-primary">${agg.total} leads</span>
+          </div>
+        </button>
+        ${isOpen ? `
+          <div class="table-scroll" style="border-top:1px solid var(--border);">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="num">Brochure</th>
+                  <th class="num">Quote</th>
+                  <th class="num">Phone</th>
+                  <th class="num">Email</th>
+                  <th class="num">Mike</th>
+                  <th class="num">Joel</th>
+                  <th class="num">Steve</th>
+                  <th class="num" style="color:var(--fg);">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.slice().reverse().map(r => {
+                  const m = dayMetrics(r.vals);
+                  return `
+                    <tr class="clickable" onclick="openEditor('${r.date}')">
+                      <td style="font-weight:600;">${formatNiceDate(r.date)} <span style="color:var(--muted);font-weight:400;">(${r.date})</span></td>
+                      <td class="num">${m.brochure}</td>
+                      <td class="num">${m.quote}</td>
+                      <td class="num">${m.phone}</td>
+                      <td class="num">${m.email}</td>
+                      <td class="num">${m.mike}</td>
+                      <td class="num">${m.joel}</td>
+                      <td class="num">${m.steve}</td>
+                      <td class="num" style="font-weight:800;">${m.total}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
+      </div>
+    `);
+  }
+
+  document.getElementById("history-accordion").innerHTML = cards.length ? cards.join("") : `
+    <div class="card card-pad" style="text-align:center;color:var(--muted);padding:32px;">
+      No matching records found. Try clearing your search or lowering the minimum leads filter.
+    </div>
+  `;
+}
+
+// =========================================================================
+// HISTORICAL DAY EDITOR MODAL
+// =========================================================================
+function openEditor(dt) {
+  document.getElementById("editor-modal").classList.remove("hidden");
+  loadEditorDate(dt || TODAY);
+}
+
+function closeEditor() {
+  document.getElementById("editor-modal").classList.add("hidden");
+}
+
+function loadEditorDate(dt) {
+  if (!dt) return;
+  document.getElementById("editor-date").value = dt;
+  document.getElementById("editor-title").textContent = `Edit Leads — ${formatFullDate(dt)}`;
+  const existing = dataMap.get(dt);
+  editorDraft = existing ? [...existing] : [0,0,0,0,0,0,0,0,0,0,0,0];
+  renderEditorGrid();
+}
+
+function stepEditorCell(idx, delta) {
+  editorDraft[idx] = Math.max(0, (editorDraft[idx] || 0) + delta);
+  renderEditorGrid();
+}
+
+function setEditorCell(idx, val) {
+  const n = parseInt(val, 10);
+  editorDraft[idx] = isNaN(n) || n < 0 ? 0 : n;
+  updateEditorSums();
+}
+
+function clearEditorDay() {
+  editorDraft = [0,0,0,0,0,0,0,0,0,0,0,0];
+  renderEditorGrid();
+}
+
+function renderEditorGrid() {
+  document.getElementById("editor-grid-body").innerHTML = CHANNELS.map(ch => {
+    const sum = ch.idx.reduce((a, i) => a + editorDraft[i], 0);
+    return `
+      <tr>
+        <td style="font-weight:600;">
+          <span class="legend-item"><span class="dot" style="background:var(${ch.colorVar})"></span>${ch.label}</span>
+        </td>
+        ${ch.idx.map(i => `
+          <td class="center">
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepEditorCell(${i}, -1)">−</button>
+              <input type="number" min="0" value="${editorDraft[i]}" class="step-input tabular" oninput="setEditorCell(${i}, this.value)" />
+              <button type="button" class="step-btn plus" onclick="stepEditorCell(${i}, 1)">+</button>
+            </div>
+          </td>
+        `).join("")}
+        <td class="num" style="font-weight:700;" id="ed-ch-${ch.key}">${sum}</td>
+      </tr>
+    `;
+  }).join("");
+  updateEditorSums();
+}
+
+function updateEditorSums() {
+  CHANNELS.forEach(ch => {
+    const el = document.getElementById(`ed-ch-${ch.key}`);
+    if (el) el.textContent = String(ch.idx.reduce((a, i) => a + editorDraft[i], 0));
+  });
+  const m = editorDraft[0]+editorDraft[3]+editorDraft[6]+editorDraft[9];
+  const j = editorDraft[1]+editorDraft[4]+editorDraft[7]+editorDraft[10];
+  const s = editorDraft[2]+editorDraft[5]+editorDraft[8]+editorDraft[11];
+  const g = m + j + s;
+  document.getElementById("ed-sum-mike").textContent = String(m);
+  document.getElementById("ed-sum-joel").textContent = String(j);
+  document.getElementById("ed-sum-steve").textContent = String(s);
+  document.getElementById("ed-sum-grand").textContent = String(g);
+  document.getElementById("editor-live-total").textContent = String(g);
+}
+
+function saveEditorDay() {
+  const dt = document.getElementById("editor-date").value;
+  if (!dt) return;
+  saveDateOverride(dt, [...editorDraft], true);
+  if (state.tab === "month") state.selectedYM = dt.slice(0, 7);
+  closeEditor();
+  renderAll();
+  showToast(`Saved ${formatNiceDate(dt)}, ${dt.slice(0, 4)}`);
+}
+
+// =========================================================================
+// EXPORT / BACKUP / IMPORT
+// =========================================================================
+function toggleDataMenu(e) {
+  e.stopPropagation();
+  document.getElementById("data-menu").classList.toggle("hidden");
+}
+
+function closeDataMenu() {
+  document.getElementById("data-menu").classList.add("hidden");
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+  const header = [
+    "Date","Brochure_Mike","Brochure_Joel","Brochure_Steve",
+    "Quote_Mike","Quote_Joel","Quote_Steve",
+    "Phone_Mike","Phone_Joel","Phone_Steve",
+    "Email_Mike","Email_Joel","Email_Steve",
+    "Total_Mike","Total_Joel","Total_Steve","Day_Total"
+  ];
+  const keys = Array.from(dataMap.keys()).sort().reverse();
+  const lines = [header.join(",")];
+  for (const dt of keys) {
+    const v = dataMap.get(dt);
+    const m = dayMetrics(v);
+    lines.push([dt, ...v, m.mike, m.joel, m.steve, m.total].join(","));
+  }
+  downloadBlob(lines.join("\n"), `lead-tracker-${TODAY}.csv`, "text/csv;charset=utf-8;");
+  showToast("Exported CSV (newest dates first)");
+}
+
+function exportBackupJSON() {
+  const obj = {};
+  for (const dt of Array.from(dataMap.keys()).sort()) {
+    obj[dt] = dataMap.get(dt);
+  }
+  const payload = { version: 1, exportedAt: new Date().toISOString(), entries: obj };
+  downloadBlob(JSON.stringify(payload, null, 2), `lead-tracker-backup-${TODAY}.json`, "application/json");
+  showToast("Downloaded full JSON backup");
+}
+
+function triggerImport() {
+  const input = document.getElementById("file-import-input");
+  input.value = "";
+  input.click();
+}
+
+function handleImportFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const text = String(reader.result || "").trim();
+      let importedCount = 0;
+
+      if (file.name.toLowerCase().endsWith(".json") || text.startsWith("{")) {
+        const parsed = JSON.parse(text);
+        const entries = parsed.entries || parsed;
+        for (const [dt, vals] of Object.entries(entries)) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && Array.isArray(vals) && vals.length === 12) {
+            saveDateOverride(dt, vals, false);
+            importedCount++;
+          }
+        }
+      } else {
+        // Parse exported Lead Tracker CSV (Date, bM, bJ, bS, qM, qJ, qS, pM, pJ, pS, eM, eJ, eS, ...)
+        const lines = text.split(/\r?\n/);
+        for (const line of lines) {
+          const cols = line.split(",").map(c => c.trim());
+          if (cols.length >= 13 && /^\d{4}-\d{2}-\d{2}$/.test(cols[0])) {
+            const vals = cols.slice(1, 13).map(v => Math.max(0, parseInt(v, 10) || 0));
+            saveDateOverride(cols[0], vals, false);
+            importedCount++;
+          }
+        }
+      }
+
+      if (importedCount > 0) {
+        renderAll();
+        showToast(`Imported ${importedCount} daily records`);
+      } else {
+        showToast("No valid lead records found in file");
+      }
+    } catch (err) {
+      showToast("Import failed — check file format");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// =========================================================================
+// CANVAS INTERACTIONS & TOAST
+// =========================================================================
+function wireChartInteractions() {
+  const dCanvas = document.getElementById("daily-chart");
+  const dTip = document.getElementById("daily-tooltip");
+
+  dCanvas.addEventListener("mousemove", e => {
+    const rect = dCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const hit = dailyBarRects.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    if (!hit) { dTip.classList.add("hidden"); return; }
+    const { date, m } = hit.item;
+    dTip.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:4px;">
+        <span>${formatNiceDate(date)}</span>
+        <span class="tabular" style="color:var(--primary);">${m.total} leads</span>
+      </div>
+      <div class="tabular" style="color:var(--muted);display:flex;flex-direction:column;gap:2px;">
+        <div style="display:flex;justify-content:space-between;"><span>Mike / Joel / Steve</span><strong style="color:var(--fg);">${m.mike} / ${m.joel} / ${m.steve}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Quote / Brochure</span><strong style="color:var(--fg);">${m.quote} / ${m.brochure}</strong></div>
+        ${(m.phone + m.email > 0) ? `<div style="display:flex;justify-content:space-between;"><span>Phone / Email</span><strong style="color:var(--fg);">${m.phone} / ${m.email}</strong></div>` : ""}
+      </div>
+    `;
+    dTip.classList.remove("hidden");
+    dTip.style.left = `${Math.min(rect.width - dTip.offsetWidth - 8, Math.max(8, x + 12))}px`;
+    dTip.style.top  = `${Math.max(8, y - dTip.offsetHeight - 8)}px`;
+  });
+  dCanvas.addEventListener("mouseleave", () => dTip.classList.add("hidden"));
+  dCanvas.addEventListener("click", e => {
+    const rect = dCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const hit = dailyBarRects.find(r => x >= r.x && x <= r.x + r.w);
+    if (hit) openEditor(hit.item.date);
+  });
+
+  const mCanvas = document.getElementById("monthly-chart");
+  const mTip = document.getElementById("monthly-tooltip");
+
+  mCanvas.addEventListener("mousemove", e => {
+    const rect = mCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const hit = monthlyBarRects.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    if (!hit) { mTip.classList.add("hidden"); return; }
+
+    if (hit.type === "timeline") {
+      const a = hit.agg;
+      mTip.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:4px;">
+          <span>${formatYM(a.ym)}</span>
+          <span class="tabular" style="color:var(--primary);">${a.total}</span>
+        </div>
+        <div class="tabular" style="color:var(--muted);display:flex;flex-direction:column;gap:2px;">
+          <div style="display:flex;justify-content:space-between;"><span>Mike / Joel / Steve</span><strong style="color:var(--fg);">${a.mike} / ${a.joel} / ${a.steve}</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Quote / Brochure</span><strong style="color:var(--fg);">${a.quote} / ${a.brochure}</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Phone / Email</span><strong style="color:var(--fg);">${a.phone} / ${a.email}</strong></div>
+        </div>
+      `;
+    } else {
+      const g = hit.group;
+      mTip.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;">${MONTH_NAMES[g.monthNum - 1]} (YoY)</div>
+        <div class="tabular" style="display:flex;flex-direction:column;gap:3px;">
+          ${g.vals.filter(v => v.total !== null).reverse().map(v => `
+            <div style="display:flex;justify-content:space-between;gap:14px;">
+              <span class="legend-item" style="color:var(--muted);"><span class="legend-swatch" style="background:${v.color}"></span>${v.label}</span>
+              <strong>${v.total}</strong>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    mTip.classList.remove("hidden");
+    mTip.style.left = `${Math.min(rect.width - mTip.offsetWidth - 8, Math.max(8, x + 12))}px`;
+    mTip.style.top  = `${Math.max(8, y - mTip.offsetHeight - 8)}px`;
+  });
+  mCanvas.addEventListener("mouseleave", () => mTip.classList.add("hidden"));
+  mCanvas.addEventListener("click", e => {
+    const rect = mCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const hit = monthlyBarRects.find(r => x >= r.x && x <= r.x + r.w);
+    if (!hit) return;
+    const ym = hit.type === "timeline" ? hit.agg.ym : hit.targetYM;
+    if (ym && getMonthRows(ym).length > 0) selectMonth(ym);
+  });
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  document.getElementById("toast-msg").textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function renderAll() {
+  if (state.tab === "month") renderCurrentMonth();
+  else if (state.tab === "overview") renderOverview();
+  else renderHistory();
+}
+
+// =========================================================================
+// SIGN-IN (name + 4-digit code) AND SHARED DATABASE (Supabase)
+// =========================================================================
+const SB_CFG = window.LEAD_TRACKER_SUPABASE || {};
+const NAME_KEY = "lead_tracker_name_v1";
+const FIELD_COLS = [
+  "brochure_mike", "brochure_joel", "brochure_steve",
+  "quote_mike", "quote_joel", "quote_steve",
+  "phone_mike", "phone_joel", "phone_steve",
+  "email_mike", "email_joel", "email_steve"
+];
+let sb = null;
+let sbChannel = null;
+let sbPollTimer = null;
+let sbRenderTimer = null;
+let currentUserName = "";
+const sbPending = {};
+
+function nameToEmail(name) {
+  const clean = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return clean ? clean + "@leadtracker.app" : "";
+}
+
+function pinToPassword(pin) {
+  return "lead" + pin + "track";
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById("login-error");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.classList.toggle("hidden", !msg);
+}
+
+function showLogin(msg) {
+  document.getElementById("login-screen").classList.remove("hidden");
+  showLoginError(msg || "");
+  const btn = document.getElementById("login-btn");
+  if (btn) { btn.disabled = false; btn.textContent = "Sign in"; }
+  setTimeout(() => { const n = document.getElementById("login-name"); if (n) n.focus(); }, 50);
+}
+
+function hideLogin() {
+  document.getElementById("login-screen").classList.add("hidden");
+}
+
+function setSyncStatus(status, msg) {
+  // Keep pushing edits to the database unless we are signed out
+  syncState.status = status === "offline" ? "offline" : "live";
+  syncState.errorMsg = msg || "";
+  const btn = document.getElementById("btn-sync");
+  const label = document.getElementById("sync-btn-label");
+  if (btn) btn.classList.remove("live", "connecting", "error");
+  if (status === "live") {
+    if (btn) btn.classList.add("live");
+    if (label) label.textContent = "Live";
+  } else if (status === "connecting") {
+    if (btn) btn.classList.add("connecting");
+    if (label) label.textContent = "Connecting";
+  } else if (status === "error") {
+    if (btn) { btn.classList.add("error"); btn.title = msg || "Connection problem"; }
+    if (label) label.textContent = "Reconnecting";
+  } else if (label) {
+    label.textContent = "Signed out";
+  }
+}
+
+function openSyncModal() {}
+function closeSyncModal() {}
+
+function sbRowToVals(row) {
+  return FIELD_COLS.map(c => Math.max(0, parseInt(row[c], 10) || 0));
+}
+
+function sbRenderSoon() {
+  clearTimeout(sbRenderTimer);
+  const ae = document.activeElement;
+  if (ae && ae.classList && ae.classList.contains("step-input")) {
+    // Don't rebuild the entry boxes while someone is typing
+    sbRenderTimer = setTimeout(sbRenderSoon, 1200);
+    return;
+  }
+  renderAll();
+}
+
+function sbApplyRow(row, notify) {
+  const dt = row && row.day;
+  if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(dt)) return false;
+  if ((sbPending[dt] || 0) > 0) return false; // I'm mid-edit on this day
+  const vals = sbRowToVals(row);
+  const cur = dataMap.get(dt);
+  if (cur && cur.every((v, i) => v === vals[i])) return false;
+  dataMap.set(dt, vals);
+  if (notify && row.updated_by && row.updated_by !== currentUserName) {
+    showToast("Live update from " + row.updated_by + ": " + formatNiceDate(dt));
+  }
+  sbRenderSoon();
+  return true;
+}
+
+async function sbLoadAll(isFirst) {
+  const rows = [];
+  const page = 1000;
+  let from = 0;
+  while (true) {
+    const { data, error } = await sb.from("daily_leads").select("*").order("day").range(from, from + page - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < page) break;
+    from += page;
+  }
+  if (isFirst) {
+    dataMap.clear();
+    ensureMonthWeekdays(CURRENT_YM);
+  }
+  rows.forEach(r => sbApplyRow(r, false));
+  if (isFirst) renderAll();
+}
+
+async function sbFetchDay(dt) {
+  try {
+    const { data } = await sb.from("daily_leads").select("*").eq("day", dt).maybeSingle();
+    if (data) sbApplyRow(data, false);
+  } catch (e) {}
+}
+
+async function sbWrite(dt, row) {
+  if (!sb) return;
+  sbPending[dt] = (sbPending[dt] || 0) + 1;
+  row.day = dt;
+  row.updated_by = currentUserName;
+  row.updated_at = new Date().toISOString();
+  let error = null;
+  try {
+    const res = await sb.from("daily_leads").upsert(row, { onConflict: "day" });
+    error = res.error;
+  } catch (e) {
+    error = e;
+  }
+  sbPending[dt] = Math.max(0, (sbPending[dt] || 1) - 1);
+  if (error) {
+    setSyncStatus("error", error.message || "Save failed");
+    showToast("Save failed: " + (error.message || "check your connection"));
+  } else {
+    setSyncStatus("live");
+    if (sbPending[dt] === 0) sbFetchDay(dt);
+  }
+}
+
+// Called by saveDateOverride(): only the field that changed is sent, so two
+// people editing different numbers on the same day never overwrite each other.
+function pushFieldToCloud(dt, cellIdx, val) {
+  sbWrite(dt, { [FIELD_COLS[cellIdx]]: Math.max(0, parseInt(val, 10) || 0) });
+}
+
+function pushDayToCloud(dt, vals) {
+  const row = {};
+  FIELD_COLS.forEach((c, i) => { row[c] = Math.max(0, parseInt(vals[i], 10) || 0); });
+  sbWrite(dt, row);
+}
+
+function sbSubscribe() {
+  if (sbChannel) { try { sb.removeChannel(sbChannel); } catch (e) {} }
+  sbChannel = sb.channel("daily_leads_changes")
+    .on("postgres_changes", { event: "*", schema: "public", table: "daily_leads" }, payload => {
+      if (payload && payload.new && payload.new.day) sbApplyRow(payload.new, true);
+    })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") setSyncStatus("live");
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setSyncStatus("error", "Live connection lost, retrying");
+    });
+  clearInterval(sbPollTimer);
+  // Safety net in case a live message is ever missed
+  sbPollTimer = setInterval(() => {
+    if (!document.hidden) sbLoadAll(false).catch(() => {});
+  }, 15000);
+}
+
+async function onSignedIn(user, typedName) {
+  const stored = localStorage.getItem(NAME_KEY);
+  const prefix = String((user && user.email) || "").split("@")[0];
+  currentUserName = typedName || stored || (prefix.charAt(0).toUpperCase() + prefix.slice(1));
+  document.getElementById("user-chip").textContent = currentUserName;
+  setSyncStatus("connecting");
+  try {
+    await sbLoadAll(true);
+    setSyncStatus("live");
+  } catch (e) {
+    setSyncStatus("error", e.message || "Could not load data");
+    showToast("Could not load data: " + (e.message || "database not set up yet?"));
+  }
+  hideLogin();
+  sbSubscribe();
+}
+
+async function submitLogin(ev) {
+  ev.preventDefault();
+  if (!sb) return false;
+  const name = document.getElementById("login-name").value.trim();
+  const pin = document.getElementById("login-pin").value.trim();
+  if (!name) { showLoginError("Enter your name"); return false; }
+  if (!/^\d{4}$/.test(pin)) { showLoginError("Your code is 4 digits"); return false; }
+  const btn = document.getElementById("login-btn");
+  btn.disabled = true;
+  btn.textContent = "Signing in...";
+  showLoginError("");
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: nameToEmail(name),
+    password: pinToPassword(pin)
+  });
+  if (error) {
+    btn.disabled = false;
+    btn.textContent = "Sign in";
+    const m = String(error.message || "").toLowerCase();
+    showLoginError(m.includes("invalid") ? "That name and code don't match" : error.message);
+    return false;
+  }
+  try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+  document.getElementById("login-pin").value = "";
+  await onSignedIn(data.user, name);
+  return false;
+}
+
+async function signOut() {
+  try { if (sb) await sb.auth.signOut(); } catch (e) {}
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  window.location.reload();
+}
+
+function initAuth() {
+  const url = SB_CFG.url || "";
+  const key = SB_CFG.anonKey || "";
+  if (!window.supabase || !url || !key || url.indexOf("PASTE_") === 0) {
+    showLogin("Setup needed: add your Supabase URL and key to config.js (see SETUP.md).");
+    return;
+  }
+  sb = window.supabase.createClient(url, key);
+  sb.auth.getSession().then(({ data }) => {
+    if (data && data.session) onSignedIn(data.session.user, null);
+    else showLogin("");
+  }).catch(() => showLogin("Could not reach the server. Check your connection."));
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === "SIGNED_OUT") window.location.reload();
+  });
+}
+
+
+document.getElementById("header-today-label").textContent = formatFullDate(TODAY);
+initTheme();
+loadData();
+wireChartInteractions();
+initAuth();
+switchTab("month");
+
+window.addEventListener("resize", () => {
+  if (state.tab === "month") renderDailyChart();
+  if (state.tab === "overview") renderMonthlyChart();
+});
+document.addEventListener("click", () => closeDataMenu());
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeEditor();
+    closeSyncModal();
+    closeDataMenu();
+  }
+});
+
+  </script>
+</body>
+</html>
