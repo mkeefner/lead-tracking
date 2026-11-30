@@ -1396,7 +1396,7 @@ window.LEAD_SEED_DATA = [];
 
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
+  <script src="config.js?v=2"></script>
   <script>
 /* ==========================================================================
    Lead Tracker — Standalone Web Application Logic
@@ -2986,45 +2986,136 @@ function triggerImport() {
   input.click();
 }
 
+function normalizeImportDate(raw) {
+  const s = String(raw || "").trim().replace(/^"|"$/g, "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (m) {
+    let y = Number(m[3]);
+    if (y < 100) y += 2000;
+    return `${y}-${String(m[1]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`;
+  }
+  return "";
+}
+
+function parseImportCSV(text) {
+  const entries = new Map();
+  const lines = text.split(/\r?\n/);
+  const toInt = (v) => {
+    const n = parseInt(String(v || "").trim(), 10);
+    return isNaN(n) || n < 0 ? 0 : n;
+  };
+  let mode = null; // 'exported' | 'sheet_offset1' | 'sheet_offset0'
+
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cols = line.split(",").map(c => c.trim());
+    const c0 = (cols[0] || "").toLowerCase();
+    const c1 = (cols[1] || "").toLowerCase();
+
+    if (c0 === "date" && c1 === "brochure_mike") {
+      mode = "exported";
+      continue;
+    }
+    if (c1 === "date" && (cols[2] || "").toLowerCase() === "mike") {
+      mode = "sheet_offset1";
+      continue;
+    }
+    if (c0 === "date" && (cols[1] || "").toLowerCase() === "mike") {
+      mode = "sheet_offset0";
+      continue;
+    }
+
+    if (mode === "sheet_offset1") {
+      const dt = normalizeImportDate(cols[1]);
+      if (dt) {
+        entries.set(dt, [
+          toInt(cols[2]), toInt(cols[3]), toInt(cols[4]),
+          toInt(cols[6]), toInt(cols[7]), toInt(cols[8]),
+          toInt(cols[13]), toInt(cols[14]), toInt(cols[15]),
+          toInt(cols[17]), toInt(cols[18]), toInt(cols[19])
+        ]);
+      }
+      continue;
+    }
+
+    if (mode === "sheet_offset0") {
+      const dt = normalizeImportDate(cols[0]);
+      if (dt) {
+        entries.set(dt, [
+          toInt(cols[1]), toInt(cols[2]), toInt(cols[3]),
+          toInt(cols[5]), toInt(cols[6]), toInt(cols[7]),
+          toInt(cols[12]), toInt(cols[13]), toInt(cols[14]),
+          toInt(cols[16]), toInt(cols[17]), toInt(cols[18])
+        ]);
+      }
+      continue;
+    }
+
+    // Fallback: auto-detect exported CSV or headerless spreadsheet rows
+    const dt0 = normalizeImportDate(cols[0]);
+    if (dt0 && cols.length >= 13) {
+      entries.set(dt0, cols.slice(1, 13).map(toInt));
+      continue;
+    }
+    const dt1 = normalizeImportDate(cols[1]);
+    if (dt1 && cols.length >= 10) {
+      entries.set(dt1, [
+        toInt(cols[2]), toInt(cols[3]), toInt(cols[4]),
+        toInt(cols[6]), toInt(cols[7]), toInt(cols[8]),
+        toInt(cols[13]), toInt(cols[14]), toInt(cols[15]),
+        toInt(cols[17]), toInt(cols[18]), toInt(cols[19])
+      ]);
+    }
+  }
+  return entries;
+}
+
 function handleImportFile(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const text = String(reader.result || "").trim();
-      let importedCount = 0;
+      const parsedMap = new Map();
 
       if (file.name.toLowerCase().endsWith(".json") || text.startsWith("{")) {
         const parsed = JSON.parse(text);
         const entries = parsed.entries || parsed;
         for (const [dt, vals] of Object.entries(entries)) {
-          if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && Array.isArray(vals) && vals.length === 12) {
-            saveDateOverride(dt, vals, false);
-            importedCount++;
+          const cleanDt = normalizeImportDate(dt);
+          if (cleanDt && Array.isArray(vals) && vals.length === 12) {
+            parsedMap.set(cleanDt, vals.map(v => Math.max(0, parseInt(v, 10) || 0)));
           }
         }
       } else {
-        // Parse exported Lead Tracker CSV (Date, bM, bJ, bS, qM, qJ, qS, pM, pJ, pS, eM, eJ, eS, ...)
-        const lines = text.split(/\r?\n/);
-        for (const line of lines) {
-          const cols = line.split(",").map(c => c.trim());
-          if (cols.length >= 13 && /^\d{4}-\d{2}-\d{2}$/.test(cols[0])) {
-            const vals = cols.slice(1, 13).map(v => Math.max(0, parseInt(v, 10) || 0));
-            saveDateOverride(cols[0], vals, false);
-            importedCount++;
-          }
-        }
+        const csvMap = parseImportCSV(text);
+        for (const [dt, vals] of csvMap.entries()) parsedMap.set(dt, vals);
       }
 
-      if (importedCount > 0) {
-        renderAll();
-        showToast(`Imported ${importedCount} daily records`);
-      } else {
+      if (parsedMap.size === 0) {
         showToast("No valid lead records found in file");
+        return;
+      }
+
+      for (const [dt, vals] of parsedMap.entries()) {
+        dataMap.set(dt, vals);
+      }
+      renderAll();
+
+      if (typeof sbUpsertBatch === "function" && sb) {
+        showToast(`Uploading ${parsedMap.size} days to database…`);
+        await sbUpsertBatch(parsedMap);
+        showToast(`Imported & saved ${parsedMap.size} daily records`);
+      } else {
+        for (const [dt, vals] of parsedMap.entries()) {
+          saveDateOverride(dt, vals, false);
+        }
+        showToast(`Imported ${parsedMap.size} daily records`);
       }
     } catch (err) {
-      showToast("Import failed — check file format");
+      showToast("Import failed: " + (err && err.message ? err.message : "check file format"));
     }
   };
   reader.readAsText(file);
@@ -3295,6 +3386,24 @@ function pushDayToCloud(dt, vals) {
   sbWrite(dt, row);
 }
 
+async function sbUpsertBatch(entriesMap) {
+  if (!sb) return;
+  const nowIso = new Date().toISOString();
+  const payload = [];
+  for (const [dt, vals] of entriesMap.entries()) {
+    const row = { day: dt, updated_by: currentUserName, updated_at: nowIso };
+    FIELD_COLS.forEach((c, i) => { row[c] = Math.max(0, parseInt(vals[i], 10) || 0); });
+    payload.push(row);
+  }
+  const chunkSize = 100;
+  for (let i = 0; i < payload.length; i += chunkSize) {
+    const chunk = payload.slice(i, i + chunkSize);
+    const { error } = await sb.from("daily_leads").upsert(chunk, { onConflict: "day" });
+    if (error) throw error;
+  }
+  setSyncStatus("live");
+}
+
 function sbSubscribe() {
   if (sbChannel) { try { sb.removeChannel(sbChannel); } catch (e) {} }
   sbChannel = sb.channel("daily_leads_changes")
@@ -3370,7 +3479,9 @@ function initAuth() {
     showLogin("Setup needed: add your Supabase URL and key to config.js (see SETUP.md).");
     return;
   }
-  sb = window.supabase.createClient(url, key);
+  let cleanUrl = url;
+  try { cleanUrl = new URL(url).origin; } catch (e) {}
+  sb = window.supabase.createClient(cleanUrl, key.trim());
   sb.auth.getSession().then(({ data }) => {
     if (data && data.session) onSignedIn(data.session.user, null);
     else showLogin("");
