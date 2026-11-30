@@ -2986,48 +2986,177 @@ function triggerImport() {
   input.click();
 }
 
+function splitCsvLine(line, delim = ",") {
+  const out = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === delim && !inQuotes) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
 function normalizeImportDate(raw) {
-  const s = String(raw || "").trim().replace(/^"|"$/g, "");
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  const s = String(raw || "").replace(/^\uFEFF/, "").trim().replace(/^"|"$/g, "");
+  if (!s) return "";
+
+  // YYYY-MM-DD or YYYY-M-D
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if (m) {
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y >= 2020 && y <= 2035 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+      return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+  }
+
+  // M/D/YYYY, MM/DD/YY, M-D-YYYY
+  m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
   if (m) {
     let y = Number(m[3]);
     if (y < 100) y += 2000;
-    return `${y}-${String(m[1]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`;
+    const mo = Number(m[1]), d = Number(m[2]);
+    if (y >= 2020 && y <= 2035 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+      return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+  }
+
+  // D-Mon-YY or D-Mon-YYYY (Excel default e.g. 1-Oct-26, 24-Nov-2026)
+  m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3,9})[-\s,]?(\d{2,4})$/);
+  if (m) {
+    const moIdx = SHORT_MONTHS.findIndex(x => x.toLowerCase() === m[2].slice(0, 3).toLowerCase());
+    if (moIdx >= 0) {
+      let y = Number(m[3]);
+      if (y < 100) y += 2000;
+      const d = Number(m[1]);
+      if (y >= 2020 && y <= 2035 && d >= 1 && d <= 31) {
+        return `${y}-${String(moIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      }
+    }
+  }
+
+  // Fallback for "Oct 1, 2026", "October 1, 2026", etc.
+  if (/[A-Za-z]{3}/.test(s) && /\d{4}/.test(s)) {
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      const y = dt.getFullYear();
+      if (y >= 2020 && y <= 2035) {
+        return `${y}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
+    }
   }
   return "";
 }
 
+function parseDayMonthNoYear(raw) {
+  const s = String(raw || "").replace(/^\uFEFF/, "").trim().replace(/^"|"$/g, "");
+  // Match "1-Oct", "05-Nov", "1 Oct", "Oct-1", "Oct 1"
+  let m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3,9})$/);
+  if (m) {
+    const moIdx = SHORT_MONTHS.findIndex(x => x.toLowerCase() === m[2].slice(0, 3).toLowerCase());
+    const d = Number(m[1]);
+    if (moIdx >= 0 && d >= 1 && d <= 31) return { month: moIdx + 1, day: d };
+  }
+  m = s.match(/^([A-Za-z]{3,9})[-\s](\d{1,2})$/);
+  if (m) {
+    const moIdx = SHORT_MONTHS.findIndex(x => x.toLowerCase() === m[1].slice(0, 3).toLowerCase());
+    const d = Number(m[2]);
+    if (moIdx >= 0 && d >= 1 && d <= 31) return { month: moIdx + 1, day: d };
+  }
+  return null;
+}
+
+function inferYearFromFriday(month, day) {
+  const curY = new Date().getFullYear();
+  // Check nearby years (curY, curY-1, curY+1, curY-2) for which year has this date as Friday (day 5)
+  const candidates = [curY, curY - 1, curY + 1, curY - 2, curY + 2];
+  for (const y of candidates) {
+    if (new Date(y, month - 1, day).getDay() === 5) return y;
+  }
+  return curY;
+}
+
 function parseImportCSV(text) {
   const entries = new Map();
-  const lines = text.split(/\r?\n/);
+  const cleanText = String(text || "").replace(/^\uFEFF/, "");
+  const lines = cleanText.split(/\r?\n/);
+  const delim = (lines[0] && lines[0].includes("\t") && !lines[0].includes(",")) ? "\t" : ",";
   const toInt = (v) => {
     const n = parseInt(String(v || "").trim(), 10);
     return isNaN(n) || n < 0 ? 0 : n;
   };
-  let mode = null; // 'exported' | 'sheet_offset1' | 'sheet_offset0'
 
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    const cols = line.split(",").map(c => c.trim());
+  // Pre-scan sections to infer starting year when dates lack a year (e.g. "1-Oct", "2-Oct" -> Week Total)
+  const parsedLines = lines.map(l => splitCsvLine(l, delim));
+  let mode = null; // 'exported' | 'sheet_offset1' | 'sheet_offset0'
+  let sectionYear = null;
+  let lastMonthSeen = null;
+
+  function inferSectionYear(startIdx, dateCol) {
+    let lastDM = null;
+    for (let j = startIdx; j < Math.min(parsedLines.length, startIdx + 25); j++) {
+      const c = parsedLines[j];
+      const cell = (c[dateCol] || "").trim();
+      if (/^week\s*total/i.test(cell) && lastDM) {
+        return inferYearFromFriday(lastDM.month, lastDM.day);
+      }
+      const dm = parseDayMonthNoYear(cell);
+      if (dm) lastDM = dm;
+    }
+    return new Date().getFullYear();
+  }
+
+  function resolveDate(raw, rowIdx, dateCol) {
+    const full = normalizeImportDate(raw);
+    if (full) {
+      sectionYear = Number(full.slice(0, 4));
+      lastMonthSeen = Number(full.slice(5, 7));
+      return full;
+    }
+    const dm = parseDayMonthNoYear(raw);
+    if (!dm) return "";
+    if (sectionYear === null) {
+      sectionYear = inferSectionYear(rowIdx, dateCol);
+    } else if (lastMonthSeen !== null && dm.month < lastMonthSeen && lastMonthSeen >= 10 && dm.month <= 3) {
+      sectionYear++;
+    }
+    lastMonthSeen = dm.month;
+    return `${sectionYear}-${String(dm.month).padStart(2, "0")}-${String(dm.day).padStart(2, "0")}`;
+  }
+
+  for (let i = 0; i < parsedLines.length; i++) {
+    const cols = parsedLines[i];
+    if (!cols.length || !cols.some(Boolean)) continue;
     const c0 = (cols[0] || "").toLowerCase();
     const c1 = (cols[1] || "").toLowerCase();
 
     if (c0 === "date" && c1 === "brochure_mike") {
       mode = "exported";
+      sectionYear = null; lastMonthSeen = null;
       continue;
     }
     if (c1 === "date" && (cols[2] || "").toLowerCase() === "mike") {
       mode = "sheet_offset1";
+      sectionYear = null; lastMonthSeen = null;
       continue;
     }
     if (c0 === "date" && (cols[1] || "").toLowerCase() === "mike") {
       mode = "sheet_offset0";
+      sectionYear = null; lastMonthSeen = null;
       continue;
     }
 
     if (mode === "sheet_offset1") {
-      const dt = normalizeImportDate(cols[1]);
+      const dt = resolveDate(cols[1], i, 1);
       if (dt) {
         entries.set(dt, [
           toInt(cols[2]), toInt(cols[3]), toInt(cols[4]),
@@ -3040,7 +3169,7 @@ function parseImportCSV(text) {
     }
 
     if (mode === "sheet_offset0") {
-      const dt = normalizeImportDate(cols[0]);
+      const dt = resolveDate(cols[0], i, 0);
       if (dt) {
         entries.set(dt, [
           toInt(cols[1]), toInt(cols[2]), toInt(cols[3]),
@@ -3053,12 +3182,12 @@ function parseImportCSV(text) {
     }
 
     // Fallback: auto-detect exported CSV or headerless spreadsheet rows
-    const dt0 = normalizeImportDate(cols[0]);
+    const dt0 = resolveDate(cols[0], i, 0);
     if (dt0 && cols.length >= 13) {
       entries.set(dt0, cols.slice(1, 13).map(toInt));
       continue;
     }
-    const dt1 = normalizeImportDate(cols[1]);
+    const dt1 = resolveDate(cols[1], i, 1);
     if (dt1 && cols.length >= 10) {
       entries.set(dt1, [
         toInt(cols[2]), toInt(cols[3]), toInt(cols[4]),
